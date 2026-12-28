@@ -377,8 +377,17 @@ def sync_threads(page, data: dict, ollama_model: str, ollama_url: str):
 
 
 def append_weekly_snapshots(data: dict, today: str):
+    total_followers = 0
+    total_views = 0
+    total_likes = 0
     for key in ("youtube", "instagram", "tiktok", "facebook", "threads"):
         p = data["platforms"][key]
+        if isinstance(p.get("followers"), (int, float)):
+            total_followers += int(p["followers"])
+        if isinstance(p.get("lifetimeViews"), (int, float)):
+            total_views += int(p["lifetimeViews"])
+        if isinstance(p.get("totalLikes"), (int, float)):
+            total_likes += int(p["totalLikes"])
         hist = p.setdefault("weeklyHistory", [])
         snap = {
             "date": today,
@@ -391,6 +400,26 @@ def append_weekly_snapshots(data: dict, today: str):
             hist[-1] = snap
         else:
             hist.append(snap)
+
+    # Roll up into monthlyHistory for All-Time, YoY, and Monthly Breakdown views
+    month_key = today[:7]
+    month_label = datetime.date.fromisoformat(today).strftime("%b %Y")
+    mhist = data.setdefault("monthlyHistory", [])
+    entry = {
+        "month": month_key,
+        "label": month_label,
+        "views": total_views,
+        "followers": total_followers,
+        "likes": total_likes,
+        "note": f"Synced {today}",
+    }
+    for i, item in enumerate(mhist):
+        if item.get("month") == month_key:
+            mhist[i] = entry
+            break
+    else:
+        mhist.append(entry)
+    mhist.sort(key=lambda x: x.get("month", ""))
 
 
 def git_push_stats(today: str):

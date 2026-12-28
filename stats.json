@@ -12,6 +12,10 @@
     "banner": "assets/banner.jpg"
   },
   "lastUpdated": "2026-12-28",
+  "monthlyHistory": [
+    { "month": "2025-10", "label": "Oct 2025", "views": 0, "followers": 0, "likes": 0, "note": "Account origination (Oct 5, 2025)" },
+    { "month": "2026-12", "label": "Dec 2026", "views": 77196, "followers": 251, "likes": 4672, "note": "Live snapshot" }
+  ],
   "platforms": {
     "youtube": {
       "name": "YouTube",

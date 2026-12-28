@@ -587,6 +587,74 @@
       vertical-align: middle;
     }
 
+    /* YoY Comparison Bars */
+    .yoy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .yoy-grid { grid-template-columns: 1fr; }
+    }
+
+    .yoy-metric {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .yoy-metric-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .yoy-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .yoy-row:last-child { margin-bottom: 0; }
+
+    .yoy-year {
+      width: 36px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .yoy-track {
+      flex: 1;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .yoy-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .yoy-val {
+      min-width: 56px;
+      text-align: right;
+      font-weight: 700;
+    }
+
     /* Charts */
     .chart-box { position: relative; width: 100%; }
 
@@ -977,6 +1045,10 @@
         "banner": "assets/banner.jpg"
       },
       "lastUpdated": "2026-12-28",
+      "monthlyHistory": [
+        { "month": "2025-10", "label": "Oct 2025", "views": 0, "followers": 0, "likes": 0, "note": "Account origination (Oct 5, 2025)" },
+        { "month": "2026-12", "label": "Dec 2026", "views": 77196, "followers": 251, "likes": 4672, "note": "Live snapshot" }
+      ],
       "platforms": {
         "youtube": {
           "name": "YouTube",
@@ -1156,6 +1228,7 @@
     let statsData = structuredClone(DEFAULT_DATA);
     let activeTab = "overview";
     let topFilter = "all";
+    let allTimeMetric = "views";
 
     const fmt = (n) => (n === null || n === undefined || n === "") ? null : Number(n).toLocaleString("en-US");
 
@@ -1320,6 +1393,201 @@
       `;
     }
 
+    function setAllTimeMetric(metric) {
+      allTimeMetric = metric;
+      render();
+    }
+
+    function getMonthlyHistoryWithLive() {
+      const totals = getTotals();
+      const hist = (statsData.monthlyHistory || []).map(h => ({ ...h }));
+      const curMonth = (statsData.lastUpdated || new Date().toISOString().slice(0, 10)).slice(0, 7);
+      const dt = new Date(curMonth + "-15T00:00:00");
+      const curLabel = dt.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+      const liveEntry = {
+        month: curMonth,
+        label: curLabel,
+        views: totals.views,
+        followers: totals.followers,
+        likes: totals.likes,
+        note: "Current"
+      };
+      const idx = hist.findIndex(h => h.month === curMonth);
+      if (idx >= 0) hist[idx] = liveEntry;
+      else hist.push(liveEntry);
+      hist.sort((a, b) => a.month.localeCompare(b.month));
+      return hist;
+    }
+
+    function buildAreaChart(id, rows, valueKey, label, color) {
+      if (!rows || !rows.length) return "";
+      const maxVal = Math.max(...rows.map(r => r[valueKey] || 0), 1);
+      const w = 520, h = 175, padL = 16, padR = 16, padT = 18, padB = 28;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const step = rows.length > 1 ? chartW / (rows.length - 1) : 0;
+
+      const pts = rows.map((r, i) => {
+        const val = r[valueKey] || 0;
+        const x = rows.length > 1 ? padL + i * step : padL + chartW / 2;
+        const y = padT + chartH - (val / maxVal) * chartH;
+        return { x, y, val, label: r.label, month: r.month };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const areaPath = pts.length > 1
+        ? `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + chartH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + chartH).toFixed(1)} Z`
+        : "";
+
+      const dots = pts.map((p, i) => {
+        const showLbl = rows.length <= 6 || i === 0 || i === rows.length - 1 || i === Math.floor(rows.length / 2);
+        return `
+          <g class="chart-bar-group" data-tip="${p.label}: ${p.val.toLocaleString("en-US")} ${label}">
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${color}" stroke="#fff" stroke-width="2" />
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" />
+            ${showLbl ? `<text x="${p.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10.5" fill="#6b7280">${p.label}</text>` : ""}
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <div class="chart-box" id="${id}">
+          <div class="chart-tooltip"></div>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+            <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#f3f4f6" stroke-width="1" />
+            <line x1="${padL}" y1="${padT + chartH / 2}" x2="${w - padR}" y2="${padT + chartH / 2}" stroke="#f3f4f6" stroke-width="1" />
+            <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="#e5e7eb" stroke-width="1" />
+            ${areaPath ? `<path d="${areaPath}" fill="${color}" opacity="0.14" />` : ""}
+            ${pts.length > 1 ? `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ""}
+            ${dots}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderYoYAndMonthlySection() {
+      const hist = getMonthlyHistoryWithLive();
+      const latestYear = Number((hist[hist.length - 1]?.month || "2026-12").slice(0, 4));
+      const prevYear = latestYear - 1;
+
+      const yearEnd = (yr) => {
+        const rows = hist.filter(h => Number(h.month.slice(0, 4)) === yr);
+        return rows.length ? rows[rows.length - 1] : { views: 0, followers: 0, likes: 0 };
+      };
+      const prevEnd = yearEnd(prevYear);
+      const curEnd = yearEnd(latestYear);
+
+      // Net gained in each year
+      const prevTotals = { views: prevEnd.views || 0, followers: prevEnd.followers || 0, likes: prevEnd.likes || 0 };
+      const curTotals = {
+        views: Math.max(0, (curEnd.views || 0) - prevTotals.views),
+        followers: Math.max(0, (curEnd.followers || 0) - prevTotals.followers),
+        likes: Math.max(0, (curEnd.likes || 0) - prevTotals.likes)
+      };
+
+      const yoyMetrics = [
+        { key: "views", label: "Views", color: "#b33223" },
+        { key: "followers", label: "Followers", color: "#c13584" },
+        { key: "likes", label: "Likes", color: "#16a34a" }
+      ];
+
+      const yoyCards = yoyMetrics.map(m => {
+        const vPrev = prevTotals[m.key];
+        const vCur = curTotals[m.key];
+        const maxV = Math.max(vPrev, vCur, 1);
+        const wPrev = vPrev ? Math.max(4, Math.round((vPrev / maxV) * 100)) : 0;
+        const wCur = vCur ? Math.max(4, Math.round((vCur / maxV) * 100)) : 0;
+        const badge = vPrev > 0
+          ? `${vCur >= vPrev ? "+" : ""}${Math.round(((vCur - vPrev) / vPrev) * 100)}%`
+          : (vCur > 0 ? "New" : "—");
+        return `
+          <div class="yoy-metric">
+            <div class="yoy-metric-title">
+              <span>${m.label}</span>
+              <span class="delta-pos" style="font-size:11.5px">${badge}</span>
+            </div>
+            <div class="yoy-row">
+              <span class="yoy-year">${prevYear}</span>
+              <div class="yoy-track"><div class="yoy-fill" style="width:${wPrev}%; background:#9ca3af"></div></div>
+              <span class="yoy-val">${fmt(vPrev)}</span>
+            </div>
+            <div class="yoy-row">
+              <span class="yoy-year">${latestYear}</span>
+              <div class="yoy-track"><div class="yoy-fill" style="width:${wCur}%; background:${m.color}"></div></div>
+              <span class="yoy-val">${fmt(vCur)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const metricLabels = { views: "Lifetime Views", followers: "Total Followers", likes: "Total Likes" };
+      const metricColors = { views: "#b33223", followers: "#c13584", likes: "#16a34a" };
+
+      const monthlyRows = hist.map((h, i) => {
+        const prev = i > 0 ? hist[i - 1] : null;
+        const newViews = prev ? Math.max(0, (h.views || 0) - (prev.views || 0)) : (h.views || 0);
+        const newFollowers = prev ? (h.followers || 0) - (prev.followers || 0) : (h.followers || 0);
+        const newLikes = prev ? Math.max(0, (h.likes || 0) - (prev.likes || 0)) : (h.likes || 0);
+        const mom = (prev && prev.views > 0)
+          ? `<span class="delta-pos">+${Math.round((newViews / prev.views) * 100)}%</span>`
+          : `<span class="delta-zero">—</span>`;
+        return `
+          <tr>
+            <td><strong>${h.label}</strong></td>
+            <td class="num">${i === 0 && h.views === 0 ? '<span class="delta-zero">Baseline</span>' : fmtDelta(newViews)}</td>
+            <td class="num"><strong>${fmt(h.views)}</strong></td>
+            <td class="num">${fmtDelta(newFollowers)} <span style="color:var(--text-muted);margin-left:4px">(${fmt(h.followers)})</span></td>
+            <td class="num">${fmtDelta(newLikes)} <span style="color:var(--text-muted);margin-left:4px">(${fmt(h.likes)})</span></td>
+            <td class="num">${mom}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Last Year (${prevYear}) vs This Year (${latestYear})</h2>
+            <span class="panel-subtitle">Net growth comparison across all platforms</span>
+          </div>
+          <div class="yoy-grid">${yoyCards}</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">All-Time Growth (Since Oct 5, 2025)</h2>
+            <div class="pills" style="margin-bottom:0">
+              ${["views", "followers", "likes"].map(m => `
+                <button class="pill filter-pill ${allTimeMetric === m ? "active" : ""}" onclick="setAllTimeMetric('${m}')">${metricLabels[m]}</button>
+              `).join("")}
+            </div>
+          </div>
+          ${buildAreaChart("chart-alltime", hist, allTimeMetric, metricLabels[allTimeMetric].toLowerCase(), metricColors[allTimeMetric])}
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Monthly Breakdown</h2>
+            <span class="panel-subtitle">Auto-updated each week by sync_local.py</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="num">New Views</th>
+                  <th class="num">Cumulative Views</th>
+                  <th class="num">Followers (Total)</th>
+                  <th class="num">Likes (Total)</th>
+                  <th class="num">MoM Growth</th>
+                </tr>
+              </thead>
+              <tbody>${monthlyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function wireChartTooltips() {
       document.querySelectorAll(".chart-box").forEach(box => {
         const tip = box.querySelector(".chart-tooltip");
@@ -1462,6 +1730,8 @@
             </div>
           </div>
         </div>
+
+        ${renderYoYAndMonthlySection()}
       `;
     }
 
