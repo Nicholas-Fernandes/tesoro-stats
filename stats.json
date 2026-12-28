@@ -4,8 +4,10 @@
     "handle": "@tesoro.poodle",
     "breed": "Miniature Poodle",
     "born": "July 2026",
-    "location": "UAE \u00b7 USA \u00b7 Canada",
-    "bio": "Hi, I'm Tesoro \ud83d\udda4 A miniature poodle with a BIG personality \ud83d\udc29 Sharing my daily adventures, funny moments, puppy life and a little bit of mischief.",
+    "accountOrigination": "2025-10-05",
+    "accountOriginationLabel": "Oct 5, 2025",
+    "location": "UAE · USA · Canada",
+    "bio": "Hi, I'm Tesoro 🖤 A miniature poodle with a BIG personality 🐩 Sharing my daily adventures, funny moments, puppy life and a little bit of mischief.",
     "avatar": "assets/avatar.jpg",
     "banner": "assets/banner.jpg"
   },
@@ -19,239 +21,54 @@
       "followersLabel": "Subscribers",
       "followers": 80,
       "lifetimeViews": 77196,
+      "totalLikes": null,
       "contentLabel": "Videos",
       "contentCount": 44,
-      "createdOn": "Sep 24, 2026",
+      "createdOn": "Oct 5, 2025",
       "grade": "C-",
       "ranks": [
-        {
-          "label": "SB Rank",
-          "value": "1,217,079th"
-        },
-        {
-          "label": "Subscribers Rank",
-          "value": "4,957th"
-        },
-        {
-          "label": "Views Rank",
-          "value": "6,183,725th"
-        }
+        { "label": "SB Rank", "value": "1,217,079th" },
+        { "label": "Subscribers Rank", "value": "4,957th" },
+        { "label": "Views Rank", "value": "6,183,725th" }
       ],
       "extraMetrics": [
-        {
-          "label": "Shorts",
-          "value": "43"
-        },
-        {
-          "label": "Long-form",
-          "value": "1"
-        },
-        {
-          "label": "Avg Views / Video",
-          "value": "1,754"
-        },
-        {
-          "label": "14-Day Views",
-          "value": "+7,807"
-        },
-        {
-          "label": "14-Day Subs",
-          "value": "+16"
-        },
-        {
-          "label": "Est. Monthly Earnings",
-          "value": "$0 \u2013 $31"
-        }
+        { "label": "Shorts", "value": "43" },
+        { "label": "Long-form", "value": "1" },
+        { "label": "Avg Views / Video", "value": "1,754" },
+        { "label": "14-Day Views", "value": "+7,807" },
+        { "label": "14-Day Subs", "value": "+16" },
+        { "label": "Est. Monthly Earnings", "value": "$0 – $31" }
       ],
       "dailyMetrics": [
-        {
-          "date": "2026-12-15",
-          "day": "Tue",
-          "followersDelta": 0,
-          "followers": 64,
-          "viewsDelta": 680,
-          "views": 70069,
-          "contentDelta": 0,
-          "content": 37,
-          "earnings": "$0 \u2013 $3"
-        },
-        {
-          "date": "2026-12-16",
-          "day": "Wed",
-          "followersDelta": 4,
-          "followers": 68,
-          "viewsDelta": 60,
-          "views": 70129,
-          "contentDelta": 1,
-          "content": 38,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-17",
-          "day": "Thu",
-          "followersDelta": -1,
-          "followers": 67,
-          "viewsDelta": 1162,
-          "views": 71291,
-          "contentDelta": 0,
-          "content": 38,
-          "earnings": "$0 \u2013 $5"
-        },
-        {
-          "date": "2026-12-18",
-          "day": "Fri",
-          "followersDelta": 2,
-          "followers": 69,
-          "viewsDelta": 17,
-          "views": 71308,
-          "contentDelta": 1,
-          "content": 39,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-19",
-          "day": "Sat",
-          "followersDelta": 0,
-          "followers": 69,
-          "viewsDelta": 1353,
-          "views": 72661,
-          "contentDelta": 0,
-          "content": 39,
-          "earnings": "$0 \u2013 $5"
-        },
-        {
-          "date": "2026-12-20",
-          "day": "Sun",
-          "followersDelta": 2,
-          "followers": 71,
-          "viewsDelta": 30,
-          "views": 72691,
-          "contentDelta": 1,
-          "content": 40,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-21",
-          "day": "Mon",
-          "followersDelta": 0,
-          "followers": 71,
-          "viewsDelta": 1303,
-          "views": 73994,
-          "contentDelta": 0,
-          "content": 40,
-          "earnings": "$0 \u2013 $5"
-        },
-        {
-          "date": "2026-12-22",
-          "day": "Tue",
-          "followersDelta": 1,
-          "followers": 72,
-          "viewsDelta": 27,
-          "views": 74021,
-          "contentDelta": 1,
-          "content": 41,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-23",
-          "day": "Wed",
-          "followersDelta": 1,
-          "followers": 73,
-          "viewsDelta": 1126,
-          "views": 75147,
-          "contentDelta": 1,
-          "content": 42,
-          "earnings": "$0 \u2013 $5"
-        },
-        {
-          "date": "2026-12-24",
-          "day": "Thu",
-          "followersDelta": 6,
-          "followers": 79,
-          "viewsDelta": 1261,
-          "views": 76408,
-          "contentDelta": 0,
-          "content": 42,
-          "earnings": "$0 \u2013 $5"
-        },
-        {
-          "date": "2026-12-25",
-          "day": "Fri",
-          "followersDelta": 0,
-          "followers": 79,
-          "viewsDelta": 132,
-          "views": 76540,
-          "contentDelta": 1,
-          "content": 43,
-          "earnings": "$0 \u2013 $1"
-        },
-        {
-          "date": "2026-12-26",
-          "day": "Sat",
-          "followersDelta": 0,
-          "followers": 79,
-          "viewsDelta": 102,
-          "views": 76642,
-          "contentDelta": 0,
-          "content": 43,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-27",
-          "day": "Sun",
-          "followersDelta": 0,
-          "followers": 79,
-          "viewsDelta": 26,
-          "views": 76668,
-          "contentDelta": 1,
-          "content": 44,
-          "earnings": "$0 \u2013 $0"
-        },
-        {
-          "date": "2026-12-28",
-          "day": "Mon",
-          "followersDelta": 1,
-          "followers": 80,
-          "viewsDelta": 528,
-          "views": 77196,
-          "contentDelta": 0,
-          "content": 44,
-          "earnings": "$0 \u2013 $2"
-        }
+        { "date": "2026-12-15", "day": "Tue", "followersDelta": 0, "followers": 64, "viewsDelta": 680, "views": 70069, "contentDelta": 0, "content": 37, "earnings": "$0 – $3" },
+        { "date": "2026-12-16", "day": "Wed", "followersDelta": 4, "followers": 68, "viewsDelta": 60, "views": 70129, "contentDelta": 1, "content": 38, "earnings": "$0 – $0" },
+        { "date": "2026-12-17", "day": "Thu", "followersDelta": -1, "followers": 67, "viewsDelta": 1162, "views": 71291, "contentDelta": 0, "content": 38, "earnings": "$0 – $5" },
+        { "date": "2026-12-18", "day": "Fri", "followersDelta": 2, "followers": 69, "viewsDelta": 17, "views": 71308, "contentDelta": 1, "content": 39, "earnings": "$0 – $0" },
+        { "date": "2026-12-19", "day": "Sat", "followersDelta": 0, "followers": 69, "viewsDelta": 1353, "views": 72661, "contentDelta": 0, "content": 39, "earnings": "$0 – $5" },
+        { "date": "2026-12-20", "day": "Sun", "followersDelta": 2, "followers": 71, "viewsDelta": 30, "views": 72691, "contentDelta": 1, "content": 40, "earnings": "$0 – $0" },
+        { "date": "2026-12-21", "day": "Mon", "followersDelta": 0, "followers": 71, "viewsDelta": 1303, "views": 73994, "contentDelta": 0, "content": 40, "earnings": "$0 – $5" },
+        { "date": "2026-12-22", "day": "Tue", "followersDelta": 1, "followers": 72, "viewsDelta": 27, "views": 74021, "contentDelta": 1, "content": 41, "earnings": "$0 – $0" },
+        { "date": "2026-12-23", "day": "Wed", "followersDelta": 1, "followers": 73, "viewsDelta": 1126, "views": 75147, "contentDelta": 1, "content": 42, "earnings": "$0 – $5" },
+        { "date": "2026-12-24", "day": "Thu", "followersDelta": 6, "followers": 79, "viewsDelta": 1261, "views": 76408, "contentDelta": 0, "content": 42, "earnings": "$0 – $5" },
+        { "date": "2026-12-25", "day": "Fri", "followersDelta": 0, "followers": 79, "viewsDelta": 132, "views": 76540, "contentDelta": 1, "content": 43, "earnings": "$0 – $1" },
+        { "date": "2026-12-26", "day": "Sat", "followersDelta": 0, "followers": 79, "viewsDelta": 102, "views": 76642, "contentDelta": 0, "content": 43, "earnings": "$0 – $0" },
+        { "date": "2026-12-27", "day": "Sun", "followersDelta": 0, "followers": 79, "viewsDelta": 26, "views": 76668, "contentDelta": 1, "content": 44, "earnings": "$0 – $0" },
+        { "date": "2026-12-28", "day": "Mon", "followersDelta": 1, "followers": 80, "viewsDelta": 528, "views": 77196, "contentDelta": 0, "content": 44, "earnings": "$0 – $2" }
+      ],
+      "weeklyHistory": [
+        { "date": "2026-12-15", "followers": 64, "lifetimeViews": 70069, "totalLikes": null, "contentCount": 37 },
+        { "date": "2026-12-22", "followers": 72, "lifetimeViews": 74021, "totalLikes": null, "contentCount": 41 },
+        { "date": "2026-12-28", "followers": 80, "lifetimeViews": 77196, "totalLikes": null, "contentCount": 44 }
       ],
       "topVideos": [
-        {
-          "title": "Is your puppy smart?",
-          "views": "36K",
-          "url": "https://www.youtube.com/shorts/oLgs8OnZscg"
-        },
-        {
-          "title": "The MLB has a new rookie",
-          "views": "2.8K",
-          "url": "https://www.youtube.com/shorts/y6SNJPa6_dI"
-        },
-        {
-          "title": "What loving a dog actually feels like",
-          "views": "1.9K",
-          "url": "https://www.youtube.com/shorts/8q1RtRDCT14"
-        },
-        {
-          "title": "dogs liking you is the ultimate green flag",
-          "views": "1.8K",
-          "url": "https://www.youtube.com/shorts/RY3h0Wg8C2s"
-        },
-        {
-          "title": "Beyonces newest dancer #beyonce #single",
-          "views": "1.7K",
-          "url": "https://www.youtube.com/shorts/4hq8JHP80ZM"
-        },
-        {
-          "title": "The cutest Halloween costume you'll see today",
-          "views": "1.7K",
-          "url": "https://www.youtube.com/shorts/cxQ0hKUVPDg"
-        }
+        { "title": "Is your puppy smart?", "views": "36K", "viewsNum": 36000, "url": "https://www.youtube.com/shorts/oLgs8OnZscg" },
+        { "title": "The MLB has a new rookie", "views": "2.8K", "viewsNum": 2800, "url": "https://www.youtube.com/shorts/y6SNJPa6_dI" },
+        { "title": "What loving a dog actually feels like", "views": "1.9K", "viewsNum": 1900, "url": "https://www.youtube.com/shorts/8q1RtRDCT14" },
+        { "title": "dogs liking you is the ultimate green flag", "views": "1.8K", "viewsNum": 1800, "url": "https://www.youtube.com/shorts/RY3h0Wg8C2s" },
+        { "title": "Beyonces newest dancer #beyonce #single", "views": "1.7K", "viewsNum": 1700, "url": "https://www.youtube.com/shorts/4hq8JHP80ZM" },
+        { "title": "The cutest Halloween costume you'll see today", "views": "1.7K", "viewsNum": 1700, "url": "https://www.youtube.com/shorts/cxQ0hKUVPDg" }
       ],
-      "sourceNote": "Live data from YouTube & SocialBlade (Dec 28, 2026)."
+      "sourceNote": "Live data from YouTube & SocialBlade. Run scripts/sync_local.py to pull total lifetime likes from YouTube Studio."
     },
     "instagram": {
       "name": "Instagram",
@@ -261,52 +78,32 @@
       "followersLabel": "Followers",
       "followers": 150,
       "lifetimeViews": null,
-      "contentLabel": "Posts",
+      "totalLikes": 4136,
+      "contentLabel": "Posts & Reels",
       "contentCount": 43,
       "following": 117,
       "engagementRate": 69,
       "avgLikes": 96.19,
       "avgComments": 7.31,
-      "createdOn": "2026",
+      "createdOn": "Oct 5, 2025",
       "grade": "B+",
       "ranks": [
-        {
-          "label": "SB Rank",
-          "value": "46,129th"
-        },
-        {
-          "label": "Followers Rank",
-          "value": "539,327th"
-        },
-        {
-          "label": "Engagement Rank",
-          "value": "98,283rd"
-        }
+        { "label": "SB Rank", "value": "46,129th" },
+        { "label": "Followers Rank", "value": "539,327th" },
+        { "label": "Engagement Rank", "value": "98,283rd" }
       ],
       "extraMetrics": [
-        {
-          "label": "Following",
-          "value": "117"
-        },
-        {
-          "label": "Engagement Rate",
-          "value": "69%"
-        },
-        {
-          "label": "Average Likes",
-          "value": "96.19"
-        },
-        {
-          "label": "Average Comments",
-          "value": "7.31"
-        },
-        {
-          "label": "Est. Total Likes",
-          "value": "~4,136"
-        }
+        { "label": "Following", "value": "117" },
+        { "label": "Engagement Rate", "value": "69%" },
+        { "label": "Average Likes", "value": "96.19" },
+        { "label": "Average Comments", "value": "7.31" }
       ],
       "dailyMetrics": [],
-      "sourceNote": "Followers, posts & engagement from SocialBlade (Dec 28, 2026). Lifetime Reels views aren't public \u2014 click Edit Stats to add from Instagram Insights."
+      "weeklyHistory": [
+        { "date": "2026-12-28", "followers": 150, "lifetimeViews": null, "totalLikes": 4136, "contentCount": 43 }
+      ],
+      "topVideos": [],
+      "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2025."
     },
     "tiktok": {
       "name": "TikTok",
@@ -316,150 +113,42 @@
       "followersLabel": "Followers",
       "followers": 17,
       "lifetimeViews": null,
+      "totalLikes": 536,
       "contentLabel": "Videos",
       "contentCount": 43,
       "following": 26,
-      "likes": 536,
-      "createdOn": "Jun 1, 2026",
+      "createdOn": "Oct 5, 2025",
       "grade": null,
       "ranks": [],
       "extraMetrics": [
-        {
-          "label": "Total Likes",
-          "value": "536"
-        },
-        {
-          "label": "Following",
-          "value": "26"
-        },
-        {
-          "label": "Avg Likes / Video",
-          "value": "12.5"
-        },
-        {
-          "label": "14-Day Likes",
-          "value": "+107"
-        },
-        {
-          "label": "14-Day Followers",
-          "value": "+4"
-        }
+        { "label": "Following", "value": "26" },
+        { "label": "Avg Likes / Video", "value": "12.5" },
+        { "label": "14-Day Likes", "value": "+107" },
+        { "label": "14-Day Followers", "value": "+4" }
       ],
       "dailyMetrics": [
-        {
-          "date": "2026-12-11",
-          "day": "Fri",
-          "followersDelta": 0,
-          "followers": 13,
-          "likesDelta": 5,
-          "likes": 425
-        },
-        {
-          "date": "2026-12-12",
-          "day": "Sat",
-          "followersDelta": 1,
-          "followers": 14,
-          "likesDelta": 1,
-          "likes": 426
-        },
-        {
-          "date": "2026-12-13",
-          "day": "Sun",
-          "followersDelta": 0,
-          "followers": 14,
-          "likesDelta": 7,
-          "likes": 433
-        },
-        {
-          "date": "2026-12-14",
-          "day": "Mon",
-          "followersDelta": 0,
-          "followers": 14,
-          "likesDelta": 5,
-          "likes": 438
-        },
-        {
-          "date": "2026-12-15",
-          "day": "Tue",
-          "followersDelta": 0,
-          "followers": 14,
-          "likesDelta": 8,
-          "likes": 446
-        },
-        {
-          "date": "2026-12-16",
-          "day": "Wed",
-          "followersDelta": 0,
-          "followers": 14,
-          "likesDelta": 2,
-          "likes": 448
-        },
-        {
-          "date": "2026-12-17",
-          "day": "Thu",
-          "followersDelta": 1,
-          "followers": 15,
-          "likesDelta": 6,
-          "likes": 454
-        },
-        {
-          "date": "2026-12-18",
-          "day": "Fri",
-          "followersDelta": 0,
-          "followers": 15,
-          "likesDelta": 14,
-          "likes": 468
-        },
-        {
-          "date": "2026-12-19",
-          "day": "Sat",
-          "followersDelta": 0,
-          "followers": 15,
-          "likesDelta": 0,
-          "likes": 468
-        },
-        {
-          "date": "2026-12-22",
-          "day": "Tue",
-          "followersDelta": 0,
-          "followers": 15,
-          "likesDelta": 4,
-          "likes": 472
-        },
-        {
-          "date": "2026-12-23",
-          "day": "Wed",
-          "followersDelta": 1,
-          "followers": 16,
-          "likesDelta": 18,
-          "likes": 490
-        },
-        {
-          "date": "2026-12-24",
-          "day": "Thu",
-          "followersDelta": 0,
-          "followers": 16,
-          "likesDelta": 4,
-          "likes": 494
-        },
-        {
-          "date": "2026-12-25",
-          "day": "Fri",
-          "followersDelta": 0,
-          "followers": 16,
-          "likesDelta": 9,
-          "likes": 503
-        },
-        {
-          "date": "2026-12-27",
-          "day": "Sun",
-          "followersDelta": 0,
-          "followers": 16,
-          "likesDelta": 29,
-          "likes": 532
-        }
+        { "date": "2026-12-11", "day": "Fri", "followersDelta": 0, "followers": 13, "likesDelta": 5, "likes": 425 },
+        { "date": "2026-12-12", "day": "Sat", "followersDelta": 1, "followers": 14, "likesDelta": 1, "likes": 426 },
+        { "date": "2026-12-13", "day": "Sun", "followersDelta": 0, "followers": 14, "likesDelta": 7, "likes": 433 },
+        { "date": "2026-12-14", "day": "Mon", "followersDelta": 0, "followers": 14, "likesDelta": 5, "likes": 438 },
+        { "date": "2026-12-15", "day": "Tue", "followersDelta": 0, "followers": 14, "likesDelta": 8, "likes": 446 },
+        { "date": "2026-12-16", "day": "Wed", "followersDelta": 0, "followers": 14, "likesDelta": 2, "likes": 448 },
+        { "date": "2026-12-17", "day": "Thu", "followersDelta": 1, "followers": 15, "likesDelta": 6, "likes": 454 },
+        { "date": "2026-12-18", "day": "Fri", "followersDelta": 0, "followers": 15, "likesDelta": 14, "likes": 468 },
+        { "date": "2026-12-19", "day": "Sat", "followersDelta": 0, "followers": 15, "likesDelta": 0, "likes": 468 },
+        { "date": "2026-12-22", "day": "Tue", "followersDelta": 0, "followers": 15, "likesDelta": 4, "likes": 472 },
+        { "date": "2026-12-23", "day": "Wed", "followersDelta": 1, "followers": 16, "likesDelta": 18, "likes": 490 },
+        { "date": "2026-12-24", "day": "Thu", "followersDelta": 0, "followers": 16, "likesDelta": 4, "likes": 494 },
+        { "date": "2026-12-25", "day": "Fri", "followersDelta": 0, "followers": 16, "likesDelta": 9, "likes": 503 },
+        { "date": "2026-12-27", "day": "Sun", "followersDelta": 0, "followers": 16, "likesDelta": 29, "likes": 532 }
       ],
-      "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos); 14-day history from SocialBlade. Add lifetime views from TikTok Studio via Edit Stats."
+      "weeklyHistory": [
+        { "date": "2026-12-14", "followers": 14, "lifetimeViews": null, "totalLikes": 438, "contentCount": 43 },
+        { "date": "2026-12-22", "followers": 15, "lifetimeViews": null, "totalLikes": 472, "contentCount": 43 },
+        { "date": "2026-12-28", "followers": 17, "lifetimeViews": null, "totalLikes": 536, "contentCount": 43 }
+      ],
+      "topVideos": [],
+      "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos). Run scripts/sync_local.py to sum lifetime video views & top TikToks since Oct 5, 2025."
     },
     "facebook": {
       "name": "Facebook",
@@ -469,15 +158,17 @@
       "followersLabel": "Followers",
       "followers": null,
       "lifetimeViews": null,
+      "totalLikes": null,
       "contentLabel": "Posts & Reels",
       "contentCount": null,
-      "likes": null,
-      "createdOn": "2026",
+      "createdOn": "Oct 5, 2025",
       "grade": null,
       "ranks": [],
       "extraMetrics": [],
       "dailyMetrics": [],
-      "sourceNote": "Facebook requires login to view page stats and isn't indexed on SocialBlade yet. Click Edit Stats to enter your numbers from Meta Business Suite."
+      "weeklyHistory": [],
+      "topVideos": [],
+      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Oct 5, 2025."
     },
     "threads": {
       "name": "Threads",
@@ -487,46 +178,29 @@
       "followersLabel": "Followers",
       "followers": 4,
       "lifetimeViews": null,
+      "totalLikes": null,
       "contentLabel": "Threads",
       "contentCount": null,
-      "createdOn": "2026",
+      "createdOn": "Oct 5, 2025",
       "grade": null,
       "ranks": [],
-      "topics": [
-        "Pets",
-        "Dogs of Threads",
-        "Poodles of Threads"
-      ],
+      "topics": ["Pets", "Dogs of Threads", "Poodles of Threads"],
       "recentPosts": [
-        {
-          "text": "My favorite dog breed is poodle. Like if you agree \ud83d\udc4d",
-          "topic": "Pets"
-        },
-        {
-          "text": "Tomorrow is Monday, but I don't care... #miniaturepoodle #puppy",
-          "topic": "Dogs of Threads"
-        },
-        {
-          "text": "The bond between a man and his dog is unmatched!",
-          "topic": "Dogs of Threads"
-        },
-        {
-          "text": "Peek a boo \ud83d\udc50\ud83c\udffb",
-          "topic": "Dogs of Threads"
-        }
+        { "text": "My favorite dog breed is poodle. Like if you agree 👍", "topic": "Pets" },
+        { "text": "Tomorrow is Monday, but I don't care... #miniaturepoodle #puppy", "topic": "Dogs of Threads" },
+        { "text": "The bond between a man and his dog is unmatched!", "topic": "Dogs of Threads" },
+        { "text": "Peek a boo 👐🏻", "topic": "Dogs of Threads" }
       ],
       "extraMetrics": [
-        {
-          "label": "Topics",
-          "value": "3 Tags"
-        },
-        {
-          "label": "Linked Channel",
-          "value": "YouTube"
-        }
+        { "label": "Topics", "value": "3 Tags" },
+        { "label": "Linked Channel", "value": "YouTube" }
       ],
       "dailyMetrics": [],
-      "sourceNote": "Live follower count from Threads (Dec 28, 2026). Lifetime views aren't public on Threads \u2014 add from Threads Insights via Edit Stats."
+      "weeklyHistory": [
+        { "date": "2026-12-28", "followers": 4, "lifetimeViews": null, "totalLikes": null, "contentCount": null }
+      ],
+      "topVideos": [],
+      "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Oct 5, 2025."
     }
   }
 }

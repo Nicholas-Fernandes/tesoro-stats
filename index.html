@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tesoro (@tesoro.poodle) — Social Stats</title>
-  <meta name="description" content="SocialBlade-style social media statistics dashboard for Tesoro (@tesoro.poodle) across YouTube, Instagram, TikTok, Facebook, and Threads." />
+  <meta name="description" content="SocialBlade-style social media statistics dashboard for Tesoro (@tesoro.poodle) across YouTube, Instagram, TikTok, Facebook, and Threads since Oct 5, 2025." />
   <link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
   <style>
     :root {
@@ -18,10 +18,7 @@
       --text: #111827;
       --text-muted: #6b7280;
       --green: #16a34a;
-      --green-bg: #dcfce7;
       --red: #dc2626;
-      --red-bg: #fee2e2;
-      --amber: #c27803;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
       --radius: 10px;
     }
@@ -40,7 +37,7 @@
     body.embed-mode .container { padding-top: 12px; padding-bottom: 20px; }
     body.embed-mode footer { display: none; }
 
-    /* Top Bar (SocialBlade inspired) */
+    /* Top Bar */
     .topbar {
       background: var(--accent);
       color: #fff;
@@ -151,14 +148,13 @@
 
     .btn-outline:hover { background: var(--surface-alt); }
 
-    /* Main Container */
     .container {
       max-width: 1120px;
       margin: 0 auto;
       padding: 20px 20px 48px;
     }
 
-    /* Hero Banner Card (SocialBlade signature) */
+    /* Hero Banner Card */
     .hero-card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -180,11 +176,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.12) 0%,
-        rgba(0, 0, 0, 0.62) 100%
-      );
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.62) 100%);
     }
 
     .hero-banner-top {
@@ -307,14 +299,14 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.8);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 13px 16px;
+      padding: 13px 14px;
       cursor: pointer;
       white-space: nowrap;
       transition: color 0.15s ease, background 0.15s ease;
@@ -325,15 +317,13 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
-    .tab-btn.active {
-      color: #fff;
-    }
+    .tab-btn.active { color: #fff; }
 
     .tab-btn.active::after {
       content: "";
       position: absolute;
-      left: 12px;
-      right: 12px;
+      left: 10px;
+      right: 10px;
       bottom: 0;
       height: 3px;
       background: #fff;
@@ -349,18 +339,16 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .tab-btn.active .tab-count {
-      background: rgba(255, 255, 255, 0.3);
-    }
+    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.3); }
 
     .tab-icon {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       fill: currentColor;
     }
 
-    /* Rank / Metric Cards Row */
+    /* Cards Row */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -481,7 +469,7 @@
       color: var(--text-muted);
     }
 
-    /* Extra Metrics Pills Grid */
+    /* Mini Metrics */
     .mini-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -541,7 +529,6 @@
     }
 
     tbody tr:hover { background: var(--surface-alt); }
-
     tr.clickable { cursor: pointer; }
 
     tfoot tr {
@@ -555,19 +542,9 @@
       color: var(--text);
     }
 
-    .delta-pos {
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .delta-neg {
-      color: var(--red);
-      font-weight: 600;
-    }
-
-    .delta-zero {
-      color: #9ca3af;
-    }
+    .delta-pos { color: var(--green); font-weight: 600; }
+    .delta-neg { color: var(--red); font-weight: 600; }
+    .delta-zero { color: #9ca3af; }
 
     .day-tag {
       display: inline-block;
@@ -576,11 +553,8 @@
       color: var(--text-muted);
     }
 
-    /* Overview Platform Bars */
-    .bar-row {
-      margin-bottom: 12px;
-    }
-
+    /* Overview Bars */
+    .bar-row { margin-bottom: 12px; }
     .bar-row:last-child { margin-bottom: 0; }
 
     .bar-row-top {
@@ -604,7 +578,6 @@
       transition: width 0.35s ease;
     }
 
-    /* Platform dot */
     .plat-dot {
       display: inline-block;
       width: 9px;
@@ -615,10 +588,7 @@
     }
 
     /* Charts */
-    .chart-box {
-      position: relative;
-      width: 100%;
-    }
+    .chart-box { position: relative; width: 100%; }
 
     .chart-svg {
       width: 100%;
@@ -642,7 +612,7 @@
       z-index: 10;
     }
 
-    /* Top Videos / Posts List */
+    /* Videos & Top Performers */
     .video-list {
       display: flex;
       flex-direction: column;
@@ -654,7 +624,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
+      padding: 11px 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
       text-decoration: none;
@@ -667,12 +637,54 @@
       background: var(--surface-alt);
     }
 
+    .video-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .rank-badge.r1 { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .rank-badge.r2 { background: #f3f4f6; border-color: #9ca3af; color: #374151; }
+    .rank-badge.r3 { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+
     .video-title {
       font-size: 13.5px;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .video-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .plat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
     }
 
     .video-views {
@@ -685,7 +697,7 @@
       flex-shrink: 0;
     }
 
-    /* Topic Pills */
+    /* Filter Pills */
     .pills {
       display: flex;
       flex-wrap: wrap;
@@ -701,6 +713,18 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text);
+    }
+
+    .filter-pill {
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     /* Source Note & Empty Callout */
@@ -726,15 +750,12 @@
       background: var(--surface-alt);
     }
 
-    .empty-callout h3 {
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
+    .empty-callout h3 { font-size: 16px; margin-bottom: 6px; }
 
     .empty-callout p {
       font-size: 13.5px;
       color: var(--text-muted);
-      max-width: 440px;
+      max-width: 460px;
       margin: 0 auto 16px;
     }
 
@@ -756,7 +777,7 @@
       background: var(--surface);
       border-radius: 12px;
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
@@ -779,7 +800,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .modal-plat {
@@ -798,7 +819,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
     }
 
@@ -884,7 +905,7 @@
             <div class="hero-title-row">
               <h1 class="hero-name" id="hero-name">Tesoro</h1>
               <span class="hero-handle" id="hero-handle">@tesoro.poodle</span>
-              <span class="hero-platform-pill" id="hero-pill">All Platforms</span>
+              <span class="hero-platform-pill" id="hero-pill">Since Oct 5, 2025</span>
             </div>
             <div class="hero-kpis" id="hero-kpis"></div>
           </div>
@@ -897,14 +918,14 @@
   </main>
 
   <footer>
-    Tesoro (@tesoro.poodle) Social Statistics · Built for GitHub Pages &amp; Notion Embeds
+    Tesoro (@tesoro.poodle) Social Statistics · Tracking lifetime stats since Oct 5, 2025 · Built for GitHub Pages &amp; Notion
   </footer>
 
   <!-- Edit Stats Modal -->
   <div class="modal-backdrop" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="modal-title">Edit Platform Stats</h2>
+        <h2 id="modal-title">Edit Platform Stats (Since Oct 5, 2025)</h2>
         <button class="btn btn-outline" onclick="closeEditModal()">Close</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
@@ -920,16 +941,17 @@
 
   <script>
     const PLATFORM_META = {
-      overview:  { label: "All Platforms", accent: "#b33223", dark: "#8e2418", dot: "#b33223" },
-      youtube:   { label: "YouTube",       accent: "#cc181e", dark: "#9f1217", dot: "#cc181e" },
-      instagram: { label: "Instagram",     accent: "#c13584", dark: "#982466", dot: "#c13584" },
-      tiktok:    { label: "TikTok",        accent: "#18181b", dark: "#09090b", dot: "#fe2c55" },
-      facebook:  { label: "Facebook",      accent: "#1877f2", dark: "#125bc0", dot: "#1877f2" },
-      threads:   { label: "Threads",       accent: "#171717", dark: "#0a0a0a", dot: "#171717" }
+      overview:  { label: "All Platforms",  accent: "#b33223", dark: "#8e2418", dot: "#b33223" },
+      youtube:   { label: "YouTube",        accent: "#cc181e", dark: "#9f1217", dot: "#cc181e" },
+      instagram: { label: "Instagram",      accent: "#c13584", dark: "#982466", dot: "#c13584" },
+      tiktok:    { label: "TikTok",         accent: "#18181b", dark: "#09090b", dot: "#fe2c55" },
+      facebook:  { label: "Facebook",       accent: "#1877f2", dark: "#125bc0", dot: "#1877f2" },
+      threads:   { label: "Threads",        accent: "#171717", dark: "#0a0a0a", dot: "#171717" },
+      top:       { label: "Top Performers", accent: "#b45309", dark: "#92400e", dot: "#d97706" }
     };
 
     const PLATFORM_KEYS = ["youtube", "instagram", "tiktok", "facebook", "threads"];
-    const STORAGE_KEY = "tesoro_stats_override_v1";
+    const STORAGE_KEY = "tesoro_stats_override_v2";
 
     const ICONS = {
       overview: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>`,
@@ -937,7 +959,8 @@
       instagram: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>`,
       tiktok: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.7h-3.4v13.7a2.9 2.9 0 1 1-2-2.7V9.5a6.4 6.4 0 1 0 5.4 6.3V9a8.2 8.2 0 0 0 4.8 1.5V7.1c-.4 0-.7-.2-1-.4z"/></svg>`,
       facebook: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M22.7 0H1.3C.6 0 0 .6 0 1.3v21.3C0 23.4.6 24 1.3 24h11.5v-9.3H9.7v-3.6h3.1V8.4c0-3.1 1.9-4.8 4.7-4.8 1.3 0 2.5.1 2.8.1v3.2h-1.9c-1.5 0-1.8.7-1.8 1.8v2.3h3.6l-.5 3.6h-3.1V24h6.1c.7 0 1.3-.6 1.3-1.3V1.3C24 .6 23.4 0 22.7 0z"/></svg>`,
-      threads: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M12.2 2C6.5 2 2.5 5.9 2.5 12s4 10 9.7 10c4.8 0 8.2-2.5 9.1-6.5l-2.3-.5c-.6 2.8-3 4.6-6.8 4.6-4.2 0-7.2-3-7.2-7.6s3-7.6 7.2-7.6c4 0 6.8 2.4 6.8 6.4 0 2.2-1.1 3.7-2.6 3.7-1 0-1.6-.6-1.6-1.7V8.4h-2.2v1c-.7-.8-1.7-1.3-2.9-1.3-2.4 0-4.1 1.8-4.1 4.2s1.7 4.2 4.1 4.2c1.4 0 2.5-.6 3.2-1.6.5 1 1.5 1.6 2.8 1.6 2.8 0 4.8-2.3 4.8-5.7C21.5 5.7 17.7 2 12.2 2zm-.3 12.3c-1.2 0-2-.9-2-2.1s.8-2.1 2-2.1 2 .9 2 2.1-.8 2.1-2 2.1z"/></svg>`
+      threads: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M12.2 2C6.5 2 2.5 5.9 2.5 12s4 10 9.7 10c4.8 0 8.2-2.5 9.1-6.5l-2.3-.5c-.6 2.8-3 4.6-6.8 4.6-4.2 0-7.2-3-7.2-7.6s3-7.6 7.2-7.6c4 0 6.8 2.4 6.8 6.4 0 2.2-1.1 3.7-2.6 3.7-1 0-1.6-.6-1.6-1.7V8.4h-2.2v1c-.7-.8-1.7-1.3-2.9-1.3-2.4 0-4.1 1.8-4.1 4.2s1.7 4.2 4.1 4.2c1.4 0 2.5-.6 3.2-1.6.5 1 1.5 1.6 2.8 1.6 2.8 0 4.8-2.3 4.8-5.7C21.5 5.7 17.7 2 12.2 2zm-.3 12.3c-1.2 0-2-.9-2-2.1s.8-2.1 2-2.1 2 .9 2 2.1-.8 2.1-2 2.1z"/></svg>`,
+      top: `<svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`
     };
 
     const DEFAULT_DATA = {
@@ -946,6 +969,8 @@
         "handle": "@tesoro.poodle",
         "breed": "Miniature Poodle",
         "born": "July 2026",
+        "accountOrigination": "2025-10-05",
+        "accountOriginationLabel": "Oct 5, 2025",
         "location": "UAE · USA · Canada",
         "bio": "Hi, I'm Tesoro 🖤 A miniature poodle with a BIG personality 🐩 Sharing my daily adventures, funny moments, puppy life and a little bit of mischief.",
         "avatar": "assets/avatar.jpg",
@@ -961,9 +986,10 @@
           "followersLabel": "Subscribers",
           "followers": 80,
           "lifetimeViews": 77196,
+          "totalLikes": null,
           "contentLabel": "Videos",
           "contentCount": 44,
-          "createdOn": "Sep 24, 2026",
+          "createdOn": "Oct 5, 2025",
           "grade": "C-",
           "ranks": [
             { "label": "SB Rank", "value": "1,217,079th" },
@@ -995,14 +1021,14 @@
             { "date": "2026-12-28", "day": "Mon", "followersDelta": 1, "followers": 80, "viewsDelta": 528, "views": 77196, "contentDelta": 0, "content": 44, "earnings": "$0 – $2" }
           ],
           "topVideos": [
-            { "title": "Is your puppy smart?", "views": "36K", "url": "https://www.youtube.com/shorts/oLgs8OnZscg" },
-            { "title": "The MLB has a new rookie", "views": "2.8K", "url": "https://www.youtube.com/shorts/y6SNJPa6_dI" },
-            { "title": "What loving a dog actually feels like", "views": "1.9K", "url": "https://www.youtube.com/shorts/8q1RtRDCT14" },
-            { "title": "dogs liking you is the ultimate green flag", "views": "1.8K", "url": "https://www.youtube.com/shorts/RY3h0Wg8C2s" },
-            { "title": "Beyonces newest dancer #beyonce #single", "views": "1.7K", "url": "https://www.youtube.com/shorts/4hq8JHP80ZM" },
-            { "title": "The cutest Halloween costume you'll see today", "views": "1.7K", "url": "https://www.youtube.com/shorts/cxQ0hKUVPDg" }
+            { "title": "Is your puppy smart?", "views": "36K", "viewsNum": 36000, "url": "https://www.youtube.com/shorts/oLgs8OnZscg" },
+            { "title": "The MLB has a new rookie", "views": "2.8K", "viewsNum": 2800, "url": "https://www.youtube.com/shorts/y6SNJPa6_dI" },
+            { "title": "What loving a dog actually feels like", "views": "1.9K", "viewsNum": 1900, "url": "https://www.youtube.com/shorts/8q1RtRDCT14" },
+            { "title": "dogs liking you is the ultimate green flag", "views": "1.8K", "viewsNum": 1800, "url": "https://www.youtube.com/shorts/RY3h0Wg8C2s" },
+            { "title": "Beyonces newest dancer #beyonce #single", "views": "1.7K", "viewsNum": 1700, "url": "https://www.youtube.com/shorts/4hq8JHP80ZM" },
+            { "title": "The cutest Halloween costume you'll see today", "views": "1.7K", "viewsNum": 1700, "url": "https://www.youtube.com/shorts/cxQ0hKUVPDg" }
           ],
-          "sourceNote": "Live data from YouTube & SocialBlade (Dec 28, 2026)."
+          "sourceNote": "Live data from YouTube & SocialBlade. Run scripts/sync_local.py to pull total lifetime likes from YouTube Studio."
         },
         "instagram": {
           "name": "Instagram",
@@ -1012,13 +1038,14 @@
           "followersLabel": "Followers",
           "followers": 150,
           "lifetimeViews": null,
-          "contentLabel": "Posts",
+          "totalLikes": 4136,
+          "contentLabel": "Posts & Reels",
           "contentCount": 43,
           "following": 117,
           "engagementRate": 69,
           "avgLikes": 96.19,
           "avgComments": 7.31,
-          "createdOn": "2026",
+          "createdOn": "Oct 5, 2025",
           "grade": "B+",
           "ranks": [
             { "label": "SB Rank", "value": "46,129th" },
@@ -1029,11 +1056,11 @@
             { "label": "Following", "value": "117" },
             { "label": "Engagement Rate", "value": "69%" },
             { "label": "Average Likes", "value": "96.19" },
-            { "label": "Average Comments", "value": "7.31" },
-            { "label": "Est. Total Likes", "value": "~4,136" }
+            { "label": "Average Comments", "value": "7.31" }
           ],
           "dailyMetrics": [],
-          "sourceNote": "Followers, posts & engagement from SocialBlade (Dec 28, 2026). Lifetime Reels views aren't public — click Edit Stats to add from Instagram Insights."
+          "topVideos": [],
+          "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2025."
         },
         "tiktok": {
           "name": "TikTok",
@@ -1043,15 +1070,14 @@
           "followersLabel": "Followers",
           "followers": 17,
           "lifetimeViews": null,
+          "totalLikes": 536,
           "contentLabel": "Videos",
           "contentCount": 43,
           "following": 26,
-          "likes": 536,
-          "createdOn": "Jun 1, 2026",
+          "createdOn": "Oct 5, 2025",
           "grade": null,
           "ranks": [],
           "extraMetrics": [
-            { "label": "Total Likes", "value": "536" },
             { "label": "Following", "value": "26" },
             { "label": "Avg Likes / Video", "value": "12.5" },
             { "label": "14-Day Likes", "value": "+107" },
@@ -1073,7 +1099,8 @@
             { "date": "2026-12-25", "day": "Fri", "followersDelta": 0, "followers": 16, "likesDelta": 9, "likes": 503 },
             { "date": "2026-12-27", "day": "Sun", "followersDelta": 0, "followers": 16, "likesDelta": 29, "likes": 532 }
           ],
-          "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos); 14-day history from SocialBlade. Add lifetime views from TikTok Studio via Edit Stats."
+          "topVideos": [],
+          "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos). Run scripts/sync_local.py to sum lifetime video views & top TikToks since Oct 5, 2025."
         },
         "facebook": {
           "name": "Facebook",
@@ -1083,15 +1110,16 @@
           "followersLabel": "Followers",
           "followers": null,
           "lifetimeViews": null,
+          "totalLikes": null,
           "contentLabel": "Posts & Reels",
           "contentCount": null,
-          "likes": null,
-          "createdOn": "2026",
+          "createdOn": "Oct 5, 2025",
           "grade": null,
           "ranks": [],
           "extraMetrics": [],
           "dailyMetrics": [],
-          "sourceNote": "Facebook requires login to view page stats and isn't indexed on SocialBlade yet. Click Edit Stats to enter your numbers from Meta Business Suite."
+          "topVideos": [],
+          "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Oct 5, 2025."
         },
         "threads": {
           "name": "Threads",
@@ -1101,9 +1129,10 @@
           "followersLabel": "Followers",
           "followers": 4,
           "lifetimeViews": null,
+          "totalLikes": null,
           "contentLabel": "Threads",
           "contentCount": null,
-          "createdOn": "2026",
+          "createdOn": "Oct 5, 2025",
           "grade": null,
           "ranks": [],
           "topics": ["Pets", "Dogs of Threads", "Poodles of Threads"],
@@ -1118,13 +1147,15 @@
             { "label": "Linked Channel", "value": "YouTube" }
           ],
           "dailyMetrics": [],
-          "sourceNote": "Live follower count from Threads (Dec 28, 2026). Lifetime views aren't public on Threads — add from Threads Insights via Edit Stats."
+          "topVideos": [],
+          "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Oct 5, 2025."
         }
       }
     };
 
     let statsData = structuredClone(DEFAULT_DATA);
     let activeTab = "overview";
+    let topFilter = "all";
 
     const fmt = (n) => (n === null || n === undefined || n === "") ? null : Number(n).toLocaleString("en-US");
 
@@ -1135,14 +1166,26 @@
     };
 
     function getTotals() {
-      let followers = 0, views = 0, content = 0, viewsCounted = 0, followersCounted = 0;
+      let followers = 0, views = 0, likes = 0, viewsCounted = 0, followersCounted = 0, likesCounted = 0;
       for (const key of PLATFORM_KEYS) {
         const p = statsData.platforms[key];
         if (typeof p.followers === "number") { followers += p.followers; followersCounted++; }
         if (typeof p.lifetimeViews === "number") { views += p.lifetimeViews; viewsCounted++; }
-        if (typeof p.contentCount === "number") { content += p.contentCount; }
+        if (typeof p.totalLikes === "number") { likes += p.totalLikes; likesCounted++; }
       }
-      return { followers, views, content, viewsCounted, followersCounted };
+      return { followers, views, likes, viewsCounted, followersCounted, likesCounted };
+    }
+
+    function getAllTopPerformers() {
+      const items = [];
+      for (const key of PLATFORM_KEYS) {
+        const p = statsData.platforms[key];
+        for (const v of (p.topVideos || [])) {
+          items.push({ ...v, platformKey: key, platformName: p.name });
+        }
+      }
+      items.sort((a, b) => (b.viewsNum || 0) - (a.viewsNum || 0));
+      return items;
     }
 
     function applyTheme(tabKey) {
@@ -1155,12 +1198,15 @@
     function renderTabs() {
       const bar = document.getElementById("tabs-bar");
       const totals = getTotals();
-      const allKeys = ["overview", ...PLATFORM_KEYS];
+      const topCount = getAllTopPerformers().length;
+      const allKeys = ["overview", ...PLATFORM_KEYS, "top"];
       bar.innerHTML = allKeys.map((key) => {
         const meta = PLATFORM_META[key];
         const count = key === "overview"
           ? fmt(totals.followers)
-          : (fmt(statsData.platforms[key].followers) || "—");
+          : key === "top"
+            ? String(topCount)
+            : (fmt(statsData.platforms[key].followers) || "—");
         return `
           <button class="tab-btn ${activeTab === key ? "active" : ""}" role="tab" aria-selected="${activeTab === key}" onclick="selectTab('${key}')">
             ${ICONS[key]}
@@ -1173,6 +1219,7 @@
 
     function renderHero() {
       const pet = statsData.pet;
+      const since = pet.accountOriginationLabel || "Oct 5, 2025";
       document.getElementById("updated-pill").textContent = `Updated ${statsData.lastUpdated}`;
       document.getElementById("hero-name").textContent = pet.name;
 
@@ -1181,10 +1228,10 @@
       const handleEl = document.getElementById("hero-handle");
       const pillEl = document.getElementById("hero-pill");
 
-      if (activeTab === "overview") {
+      if (activeTab === "overview" || activeTab === "top") {
         const totals = getTotals();
         handleEl.textContent = pet.handle;
-        pillEl.textContent = `${pet.breed} · Born ${pet.born}`;
+        pillEl.textContent = activeTab === "top" ? `Top Performers · Since ${since}` : `Since ${since}`;
         linksEl.innerHTML = `
           <a class="btn btn-white" href="${statsData.platforms.youtube.url}" target="_blank" rel="noopener">YouTube</a>
           <a class="btn btn-white" href="${statsData.platforms.instagram.url}" target="_blank" rel="noopener">Instagram</a>
@@ -1200,8 +1247,8 @@
             <div class="hero-kpi-val">${fmt(totals.views)}</div>
           </div>
           <div>
-            <div class="hero-kpi-label">Total Videos &amp; Posts</div>
-            <div class="hero-kpi-val">${fmt(totals.content)}</div>
+            <div class="hero-kpi-label">Total Likes</div>
+            <div class="hero-kpi-val">${fmt(totals.likes)}</div>
           </div>
           <div>
             <div class="hero-kpi-label">Platforms</div>
@@ -1211,7 +1258,7 @@
       } else {
         const p = statsData.platforms[activeTab];
         handleEl.textContent = p.handle;
-        pillEl.textContent = p.name;
+        pillEl.textContent = `${p.name} · Since ${since}`;
         linksEl.innerHTML = `
           <a class="btn btn-white" href="${p.url}" target="_blank" rel="noopener">View on ${p.name} ↗</a>
           ${p.socialbladeUrl ? `<a class="btn btn-ghost" href="${p.socialbladeUrl}" target="_blank" rel="noopener">SocialBlade ↗</a>` : ""}
@@ -1223,15 +1270,15 @@
           </div>
           <div>
             <div class="hero-kpi-label">Lifetime Views</div>
-            <div class="hero-kpi-val ${p.lifetimeViews === null ? "is-missing" : ""}">${fmt(p.lifetimeViews) ?? "Add via Edit"}</div>
+            <div class="hero-kpi-val ${p.lifetimeViews === null ? "is-missing" : ""}">${fmt(p.lifetimeViews) ?? "Sync / Edit"}</div>
+          </div>
+          <div>
+            <div class="hero-kpi-label">Total Likes</div>
+            <div class="hero-kpi-val ${p.totalLikes === null ? "is-missing" : ""}">${fmt(p.totalLikes) ?? "Sync / Edit"}</div>
           </div>
           <div>
             <div class="hero-kpi-label">${p.contentLabel}</div>
             <div class="hero-kpi-val ${p.contentCount === null ? "is-missing" : ""}">${fmt(p.contentCount) ?? "—"}</div>
-          </div>
-          <div>
-            <div class="hero-kpi-label">Created</div>
-            <div class="hero-kpi-val" style="font-size:18px; padding-top:3px;">${p.createdOn || "2026"}</div>
           </div>
         `;
       }
@@ -1254,7 +1301,7 @@
         const shortDate = r.date.slice(5);
         const showLabel = i === 0 || i === rows.length - 1 || i === Math.floor(rows.length / 2);
         return `
-          <g class="chart-bar-group" data-tip="${r.day} ${shortDate}: ${val.toLocaleString("en-US")} ${label}">
+          <g class="chart-bar-group" data-tip="${r.day || ""} ${shortDate}: ${val.toLocaleString("en-US")} ${label}">
             <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${color}" opacity="0.88" />
             <rect x="${(padL + i * step).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${chartH}" fill="transparent" />
             ${showLabel ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#6b7280">${shortDate}</text>` : ""}
@@ -1292,20 +1339,23 @@
 
     function renderOverview() {
       const totals = getTotals();
+      const since = statsData.pet.accountOriginationLabel || "Oct 5, 2025";
+
       const rows = PLATFORM_KEYS.map(key => {
         const p = statsData.platforms[key];
         const meta = PLATFORM_META[key];
-        const extra = key === "youtube" ? `Grade ${p.grade} · 43 Shorts`
+        const extra = key === "youtube" ? `Grade ${p.grade}`
           : key === "instagram" ? `Grade ${p.grade} · ${p.engagementRate}% Eng.`
-          : key === "tiktok" ? `${fmt(p.likes)} Likes`
+          : key === "tiktok" ? `Avg 12.5 likes/vid`
           : key === "threads" ? `${(p.topics || []).length} Topics`
-          : `Click Edit Stats to add`;
+          : `Sync via local script`;
         return `
           <tr class="clickable" onclick="selectTab('${key}')">
             <td><span class="plat-dot" style="background:${meta.dot}"></span><strong>${p.name}</strong></td>
             <td style="color:var(--text-muted)">${p.handle}</td>
             <td class="num"><strong>${fmt(p.followers) ?? "—"}</strong></td>
             <td class="num"><strong>${fmt(p.lifetimeViews) ?? "—"}</strong></td>
+            <td class="num"><strong>${fmt(p.totalLikes) ?? "—"}</strong></td>
             <td class="num">${fmt(p.contentCount) ?? "—"}</td>
             <td style="color:var(--text-muted)">${extra}</td>
           </tr>
@@ -1336,23 +1386,23 @@
         <div class="cards-grid">
           <div class="stat-card">
             <div class="stat-card-value">${fmt(totals.followers)}</div>
-            <div class="stat-card-label">Combined Followers</div>
+            <div class="stat-card-label">Total Followers</div>
             <div class="stat-card-sub">Across ${totals.followersCounted} of 5 platforms</div>
           </div>
           <div class="stat-card">
             <div class="stat-card-value">${fmt(totals.views)}</div>
             <div class="stat-card-label">Total Lifetime Views</div>
-            <div class="stat-card-sub">${totals.viewsCounted === 1 ? "YouTube live · add others via Edit" : `Across ${totals.viewsCounted} platforms`}</div>
+            <div class="stat-card-sub">Since ${since} (${totals.viewsCounted}/5 synced)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card-value">${fmt(totals.content)}</div>
-            <div class="stat-card-label">Total Videos &amp; Posts</div>
-            <div class="stat-card-sub">YouTube · Instagram · TikTok</div>
+            <div class="stat-card-value">${fmt(totals.likes)}</div>
+            <div class="stat-card-label">Total Likes</div>
+            <div class="stat-card-sub">Across ${totals.likesCounted} of 5 platforms</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card-value">69%</div>
-            <div class="stat-card-label">Top Engagement Rate</div>
-            <div class="stat-card-sub">Instagram (SocialBlade B+)</div>
+            <div class="stat-card-value">5</div>
+            <div class="stat-card-label">Active Platforms</div>
+            <div class="stat-card-sub">YT · IG · TikTok · FB · Threads</div>
           </div>
         </div>
 
@@ -1370,7 +1420,8 @@
                     <th>Handle</th>
                     <th class="num">Followers</th>
                     <th class="num">Lifetime Views</th>
-                    <th class="num">Videos / Posts</th>
+                    <th class="num">Total Likes</th>
+                    <th class="num">Content</th>
                     <th>Highlights</th>
                   </tr>
                 </thead>
@@ -1380,7 +1431,8 @@
                     <td colspan="2">Total</td>
                     <td class="num">${fmt(totals.followers)}</td>
                     <td class="num">${fmt(totals.views)}</td>
-                    <td class="num">${fmt(totals.content)}</td>
+                    <td class="num">${fmt(totals.likes)}</td>
+                    <td class="num" style="color:var(--text-muted);font-weight:500" title="Same videos are cross-posted across platforms">Cross-posted</td>
                     <td></td>
                   </tr>
                 </tfoot>
@@ -1403,8 +1455,8 @@
               </div>
               <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">${statsData.pet.bio}</p>
               <div class="pills" style="margin-bottom:0">
-                <span class="pill">Breed: ${statsData.pet.breed}</span>
-                <span class="pill">Born: ${statsData.pet.born}</span>
+                <span class="pill">Origination: ${since}</span>
+                <span class="pill">${statsData.pet.breed}</span>
                 <span class="pill">${statsData.pet.location}</span>
               </div>
             </div>
@@ -1413,20 +1465,100 @@
       `;
     }
 
+    function renderTopPerformers() {
+      const allItems = getAllTopPerformers();
+      const filtered = topFilter === "all" ? allItems : allItems.filter(i => i.platformKey === topFilter);
+      const filterKeys = ["all", ...PLATFORM_KEYS];
+
+      const filterPills = filterKeys.map(k => {
+        const label = k === "all" ? `All Platforms (${allItems.length})` : `${PLATFORM_META[k].label} (${allItems.filter(i => i.platformKey === k).length})`;
+        return `<button class="pill filter-pill ${topFilter === k ? "active" : ""}" onclick="setTopFilter('${k}')">${label}</button>`;
+      }).join("");
+
+      const listHtml = filtered.length ? `
+        <div class="video-list">
+          ${filtered.map((item, idx) => {
+            const rankClass = idx === 0 ? "r1" : idx === 1 ? "r2" : idx === 2 ? "r3" : "";
+            const dot = PLATFORM_META[item.platformKey].dot;
+            return `
+              <a class="video-item" href="${item.url}" target="_blank" rel="noopener">
+                <div class="video-left">
+                  <span class="rank-badge ${rankClass}">#${idx + 1}</span>
+                  <span class="video-title">${item.title}</span>
+                </div>
+                <div class="video-meta">
+                  <span class="plat-tag" style="background:${dot}">${item.platformName}</span>
+                  <span class="video-views">${item.views} views</span>
+                </div>
+              </a>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div class="empty-callout">
+          <h3>No Top Performers Synced Yet for ${PLATFORM_META[topFilter].label}</h3>
+          <p>Run <code>python3 scripts/sync_local.py</code> locally with your saved browser logins to automatically pull top performing posts and Reels from ${PLATFORM_META[topFilter].label}.</p>
+        </div>
+      `;
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Top Performing Content Across Platforms</h2>
+            <span class="panel-subtitle">Ranked by lifetime views since ${statsData.pet.accountOriginationLabel || "Oct 5, 2025"}</span>
+          </div>
+          <div class="pills">${filterPills}</div>
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    function setTopFilter(k) {
+      topFilter = k;
+      render();
+    }
+
     function renderPlatformTab(key) {
       const p = statsData.platforms[key];
       const meta = PLATFORM_META[key];
+      const since = statsData.pet.accountOriginationLabel || "Oct 5, 2025";
 
-      // Grade & Rank Cards (SocialBlade signature)
-      let topCards = "";
+      // Core 4 KPI cards on every platform tab
+      const coreCards = `
+        <div class="cards-grid">
+          <div class="stat-card">
+            <div class="stat-card-value">${fmt(p.lifetimeViews) ?? "—"}</div>
+            <div class="stat-card-label">Total Views</div>
+            <div class="stat-card-sub">Since ${since}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value">${fmt(p.totalLikes) ?? "—"}</div>
+            <div class="stat-card-label">Total Likes</div>
+            <div class="stat-card-sub">Lifetime likes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value">${fmt(p.followers) ?? "—"}</div>
+            <div class="stat-card-label">Total ${p.followersLabel}</div>
+            <div class="stat-card-sub">Current count</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value">${fmt(p.contentCount) ?? "—"}</div>
+            <div class="stat-card-label">Total ${p.contentLabel}</div>
+            <div class="stat-card-sub">Content posted</div>
+          </div>
+        </div>
+      `;
+
+      // Grade & Rank Cards (when available)
+      let rankCards = "";
       if (p.grade || (p.ranks && p.ranks.length)) {
         const gradeClass = p.grade && p.grade.startsWith("B") ? "grade-b" : "";
-        topCards = `
+        rankCards = `
           <div class="cards-grid ${p.grade ? "has-grade" : ""}">
             ${p.grade ? `
               <div class="stat-card grade-card ${gradeClass}">
                 <div class="stat-card-value">${p.grade}</div>
-                <div class="stat-card-label">Grade</div>
+                <div class="stat-card-label">SocialBlade Grade</div>
               </div>
             ` : ""}
             ${(p.ranks || []).map(r => `
@@ -1437,46 +1569,21 @@
             `).join("")}
           </div>
         `;
-      } else {
-        topCards = `
-          <div class="cards-grid">
-            <div class="stat-card">
-              <div class="stat-card-value">${fmt(p.followers) ?? "—"}</div>
-              <div class="stat-card-label">${p.followersLabel}</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-value">${fmt(p.lifetimeViews) ?? "—"}</div>
-              <div class="stat-card-label">Total Lifetime Views</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-value">${fmt(p.contentCount) ?? "—"}</div>
-              <div class="stat-card-label">${p.contentLabel}</div>
-            </div>
-            ${typeof p.likes === "number" ? `
-              <div class="stat-card">
-                <div class="stat-card-value">${fmt(p.likes)}</div>
-                <div class="stat-card-label">Total Likes</div>
-              </div>
-            ` : ""}
-          </div>
-        `;
       }
 
-      // Facebook empty state if no stats entered yet
       if (key === "facebook" && p.followers === null && p.lifetimeViews === null) {
         return `
-          ${topCards}
+          ${coreCards}
           <div class="panel">
             <div class="empty-callout">
-              <h3>Connect Tesoro's Facebook Stats</h3>
-              <p>Facebook requires login to view public page metrics and isn't indexed on SocialBlade yet. Enter your followers, lifetime views, and page likes from Meta Business Suite — they save locally and export directly to <code>stats.json</code>.</p>
-              <button class="btn btn-primary" onclick="openEditModal('facebook')">Enter Facebook Stats</button>
+              <h3>Sync Tesoro's Facebook Stats</h3>
+              <p>Run <code>python3 scripts/sync_local.py --login</code> once on your laptop to log into Facebook / Meta Business Suite, then weekly syncs will automatically populate lifetime views, likes, followers, and posts since ${since}.</p>
+              <button class="btn btn-primary" onclick="openEditModal('facebook')">Or Enter Facebook Stats Manually</button>
             </div>
           </div>
         `;
       }
 
-      // Daily Metrics Table (YouTube / TikTok)
       let dailyTable = "";
       let chartsHtml = "";
       if (p.dailyMetrics && p.dailyMetrics.length) {
@@ -1593,17 +1700,19 @@
         `;
       }
 
-      // Top Videos (YouTube)
       const topVideosHtml = (p.topVideos && p.topVideos.length) ? `
         <div class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Top Performing Shorts</h2>
+            <h2 class="panel-title">Top Performing Content</h2>
             <span class="panel-subtitle">By lifetime views</span>
           </div>
           <div class="video-list">
-            ${p.topVideos.map(v => `
+            ${p.topVideos.map((v, idx) => `
               <a class="video-item" href="${v.url}" target="_blank" rel="noopener">
-                <span class="video-title">${v.title}</span>
+                <div class="video-left">
+                  <span class="rank-badge ${idx === 0 ? "r1" : idx === 1 ? "r2" : idx === 2 ? "r3" : ""}">#${idx + 1}</span>
+                  <span class="video-title">${v.title}</span>
+                </div>
                 <span class="video-views">${v.views} views</span>
               </a>
             `).join("")}
@@ -1611,7 +1720,6 @@
         </div>
       ` : "";
 
-      // Recent Threads (Threads)
       const threadsHtml = (p.recentPosts && p.recentPosts.length) ? `
         <div class="panel">
           <div class="panel-header">
@@ -1631,12 +1739,11 @@
         </div>
       ` : "";
 
-      // Creator Statistics (Extra Metrics)
       const extraMetricsHtml = (p.extraMetrics && p.extraMetrics.length) ? `
         <div class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Creator Statistics</h2>
-            ${p.lifetimeViews === null ? `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick="openEditModal('${key}')">+ Add Lifetime Views</button>` : ""}
+            <h2 class="panel-title">Additional Statistics</h2>
+            ${(p.lifetimeViews === null || p.totalLikes === null) ? `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick="openEditModal('${key}')">+ Edit Stats</button>` : ""}
           </div>
           <div class="mini-grid">
             ${p.extraMetrics.map(m => `
@@ -1653,7 +1760,8 @@
       const rightCol = `${chartsHtml}${topVideosHtml}`;
 
       return `
-        ${topCards}
+        ${coreCards}
+        ${rankCards}
         ${rightCol ? `<div class="two-col"><div>${leftCol}</div><div>${rightCol}</div></div>` : leftCol}
         <div class="source-note">
           <span>${p.sourceNote || ""}</span>
@@ -1667,7 +1775,9 @@
       renderHero();
       renderTabs();
       const content = document.getElementById("tab-content");
-      content.innerHTML = activeTab === "overview" ? renderOverview() : renderPlatformTab(activeTab);
+      if (activeTab === "overview") content.innerHTML = renderOverview();
+      else if (activeTab === "top") content.innerHTML = renderTopPerformers();
+      else content.innerHTML = renderPlatformTab(activeTab);
       wireChartTooltips();
     }
 
@@ -1693,12 +1803,16 @@
             <h3><span class="plat-dot" style="background:${meta.dot}"></span>${p.name} <span style="font-weight:400;color:var(--text-muted);margin-left:6px">${p.handle}</span></h3>
             <div class="form-grid">
               <div class="field">
-                <label>${p.followersLabel}</label>
-                <input type="number" min="0" data-plat="${key}" data-field="followers" value="${p.followers ?? ""}" placeholder="e.g. 150" />
+                <label>Total Views</label>
+                <input type="number" min="0" data-plat="${key}" data-field="lifetimeViews" value="${p.lifetimeViews ?? ""}" placeholder="e.g. 50000" />
               </div>
               <div class="field">
-                <label>Total Lifetime Views</label>
-                <input type="number" min="0" data-plat="${key}" data-field="lifetimeViews" value="${p.lifetimeViews ?? ""}" placeholder="e.g. 50000" />
+                <label>Total Likes</label>
+                <input type="number" min="0" data-plat="${key}" data-field="totalLikes" value="${p.totalLikes ?? ""}" placeholder="e.g. 4100" />
+              </div>
+              <div class="field">
+                <label>Total ${p.followersLabel}</label>
+                <input type="number" min="0" data-plat="${key}" data-field="followers" value="${p.followers ?? ""}" placeholder="e.g. 150" />
               </div>
               <div class="field">
                 <label>${p.contentLabel}</label>
@@ -1732,9 +1846,7 @@
         statsData.platforms[key][field] = raw === "" ? null : Number(raw);
       });
       statsData.lastUpdated = new Date().toISOString().slice(0, 10);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(statsData));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(statsData)); } catch (e) {}
       closeEditModal();
       render();
     }
@@ -1781,17 +1893,13 @@
         activeTab = tabParam;
       }
 
-      // Load stats.json when served via HTTP (GitHub Pages / local server)
       try {
         const res = await fetch("stats.json", { cache: "no-store" });
         if (res.ok) {
           statsData = await res.json();
         }
-      } catch (e) {
-        // Fallback to embedded DEFAULT_DATA (e.g. file://)
-      }
+      } catch (e) {}
 
-      // Apply any local browser edits saved via Edit Stats
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {

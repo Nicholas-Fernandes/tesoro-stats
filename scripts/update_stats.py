@@ -43,10 +43,10 @@ def update_tiktok(data: dict) -> None:
         if stats.get("followingCount") is not None:
             tt["following"] = int(stats["followingCount"])
         if stats.get("heartCount") is not None:
-            tt["likes"] = int(stats["heartCount"])
+            tt["totalLikes"] = int(stats["heartCount"])
         if stats.get("videoCount") is not None:
             tt["contentCount"] = int(stats["videoCount"])
-        print("Updated TikTok:", tt["followers"], "followers,", tt["likes"], "likes")
+        print("Updated TikTok:", tt["followers"], "followers,", tt["totalLikes"], "likes")
     except Exception as exc:
         print("TikTok refresh skipped:", exc)
 

@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""
+Local weekly stats sync for Tesoro (@tesoro.poodle).
+
+One-time login (saves cookies locally in ~/.tesoro-stats-browser, never in git):
+    python3 scripts/sync_local.py --login
+
+Weekly sync (pulls lifetime views since Oct 5, 2025, likes, followers, content & top performers):
+    python3 scripts/sync_local.py
+
+With local Ollama model fallback (resilient to Meta/TikTok UI changes):
+    python3 scripts/sync_local.py --ollama-model llama3.2
+
+Sync and auto-push updated stats.json to GitHub Pages:
+    python3 scripts/sync_local.py --push
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import re
+import subprocess
+import time
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+STATS_PATH = ROOT / "stats.json"
+PROFILE_DIR = pathlib.Path.home() / ".tesoro-stats-browser"
+ORIGINATION_DATE = "2025-10-05"
+
+
+def parse_compact_number(raw: str):
+    if not raw:
+        return None
+    s = raw.strip().replace(",", "").upper()
+    m = re.match(r"^([\d.]+)\s*([KMB])?$", s)
+    if not m:
+        return None
+    val = float(m.group(1))
+    mult = {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(m.group(2), 1)
+    return int(round(val * mult))
+
+
+def format_compact(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K".replace(".0K", "K")
+    return str(n)
+
+
+def extract_with_ollama(model: str, platform: str, page_text: str, ollama_url: str) -> dict:
+    """Use a local Ollama model to extract stats JSON from rendered page text."""
+    prompt = (
+        f"Extract {platform} account statistics for @tesoro.poodle (lifetime since {ORIGINATION_DATE}) "
+        f"from the page text below. Return ONLY valid JSON with keys: "
+        f"followers (int or null), lifetimeViews (int or null), totalLikes (int or null), "
+        f"contentCount (int or null). Do not invent numbers not present in the text.\n\n"
+        f"PAGE TEXT:\n{page_text[:6000]}"
+    )
+    payload = json.dumps({
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "format": "json",
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"{ollama_url.rstrip('/')}/api/generate",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            parsed = json.loads(body.get("response", "{}"))
+            return {k: parsed.get(k) for k in ("followers", "lifetimeViews", "totalLikes", "contentCount")}
+    except Exception as exc:
+        print(f"  [ollama] {platform} fallback skipped: {exc}")
+        return {}
+
+
+def run_login_flow():
+    from playwright.sync_api import sync_playwright
+
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Opening Chromium with persistent profile at: {PROFILE_DIR}")
+    print("Log into each platform tab (YouTube Studio, Instagram, Facebook/Meta Business Suite, TikTok, Threads).")
+    print("When finished, come back here and press Enter to save your session.\n")
+
+    urls = [
+        "https://www.instagram.com/accounts/login/",
+        "https://business.facebook.com/latest/insights/overview",
+        "https://www.threads.com/login",
+        "https://www.tiktok.com/login",
+        "https://studio.youtube.com/",
+    ]
+    with sync_playwright() as p:
+        ctx = p.chromium.launch_persistent_context(
+            str(PROFILE_DIR),
+            headless=False,
+            viewport={"width": 1280, "height": 840},
+        )
+        for i, url in enumerate(urls):
+            page = ctx.pages[0] if i == 0 and ctx.pages else ctx.new_page()
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            except Exception:
+                pass
+        input("Press Enter once you have logged into all platforms... ")
+        ctx.close()
+    print("Session saved! You can now run: python3 scripts/sync_local.py")
+
+
+def sync_youtube(page, data: dict, ollama_model: str, ollama_url: str):
+    yt = data["platforms"]["youtube"]
+    print("Syncing YouTube...")
+    try:
+        page.goto("https://www.youtube.com/@Tesoro.poodle/shorts", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(3)
+        html = page.content()
+        m_sub = re.search(r'"([\d,]+)\s+subscribers,\s+([\d,]+)\s+videos"', html)
+        if m_sub:
+            yt["followers"] = int(m_sub.group(1).replace(",", ""))
+            yt["contentCount"] = int(m_sub.group(2).replace(",", ""))
+
+        # Extract top shorts
+        m_init = re.search(r"var ytInitialData = (\{.*?\});</script>", html)
+        if m_init:
+            init_data = json.loads(m_init.group(1))
+            shorts = []
+
+            def walk(obj):
+                if isinstance(obj, dict):
+                    if "shortsLockupViewModel" in obj:
+                        vm = obj["shortsLockupViewModel"]
+                        vid = vm.get("entityId", "").replace("shorts-shelf-item-", "")
+                        acc = vm.get("accessibilityText", "")
+                        title = vm.get("overlayMetadata", {}).get("primaryText", {}).get("content", "")
+                        mv = re.search(r", ([\d.,]+)\s*(thousand|million|K|M)?\s*views", acc, re.I)
+                        if mv:
+                            num = float(mv.group(1).replace(",", ""))
+                            unit = (mv.group(2) or "").lower()
+                            if unit in ("thousand", "k"):
+                                num *= 1000
+                            elif unit in ("million", "m"):
+                                num *= 1_000_000
+                            vnum = int(num)
+                            shorts.append({
+                                "title": title,
+                                "views": format_compact(vnum),
+                                "viewsNum": vnum,
+                                "url": f"https://www.youtube.com/shorts/{vid}",
+                            })
+                    for v in obj.values():
+                        walk(v)
+                elif isinstance(obj, list):
+                    for x in obj:
+                        walk(x)
+
+            walk(init_data)
+            if shorts:
+                shorts.sort(key=lambda x: x["viewsNum"], reverse=True)
+                yt["topVideos"] = shorts[:6]
+
+        # Pull lifetime views from YouTube /about
+        page.goto("https://www.youtube.com/@Tesoro.poodle/about", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(2)
+        text = page.inner_text("body")
+        m_views = re.search(r"([\d,]+)\s+views", text, re.I)
+        if m_views:
+            yt["lifetimeViews"] = int(m_views.group(1).replace(",", ""))
+
+        # Optional: pull lifetime likes from YouTube Studio if logged in
+        page.goto("https://studio.youtube.com/", wait_until="domcontentloaded", timeout=20000)
+        time.sleep(3)
+        if "studio.youtube.com" in page.url and "accounts.google.com" not in page.url:
+            studio_text = page.inner_text("body")
+            if ollama_model:
+                res = extract_with_ollama(ollama_model, "YouTube Studio", studio_text, ollama_url)
+                if res.get("totalLikes") is not None:
+                    yt["totalLikes"] = int(res["totalLikes"])
+        print(f"  YouTube: {yt['followers']} subs | {yt['lifetimeViews']} views | {yt['contentCount']} videos")
+    except Exception as exc:
+        print(f"  YouTube sync error: {exc}")
+
+
+def sync_tiktok(page, data: dict, ollama_model: str, ollama_url: str):
+    tt = data["platforms"]["tiktok"]
+    print("Syncing TikTok...")
+    try:
+        page.goto("https://www.tiktok.com/@tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        html = page.content()
+        m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', html)
+        if m:
+            payload = json.loads(m.group(1))
+            stats = payload.get("__DEFAULT_SCOPE__", {}).get("webapp.user-detail", {}).get("userInfo", {}).get("stats", {})
+            if stats.get("followerCount") is not None:
+                tt["followers"] = int(stats["followerCount"])
+            if stats.get("heartCount") is not None:
+                tt["totalLikes"] = int(stats["heartCount"])
+            if stats.get("videoCount") is not None:
+                tt["contentCount"] = int(stats["videoCount"])
+
+        # Scroll profile grid to sum video views & find top TikToks
+        for _ in range(4):
+            page.mouse.wheel(0, 1200)
+            time.sleep(1.2)
+        items = page.eval_on_selector_all(
+            'a[href*="/video/"]',
+            """els => els.map(a => ({
+                url: a.href,
+                text: (a.innerText || '').trim(),
+                title: (a.getAttribute('title') || a.querySelector('img')?.alt || '').trim()
+            }))"""
+        )
+        seen = set()
+        videos = []
+        total_views = 0
+        for it in items:
+            url = it.get("url")
+            if not url or url in seen:
+                continue
+            seen.add(url)
+            vnum = parse_compact_number(it.get("text", "").splitlines()[-1] if it.get("text") else "")
+            if vnum is not None:
+                total_views += vnum
+                videos.append({
+                    "title": (it.get("title") or "TikTok Video")[:90],
+                    "views": format_compact(vnum),
+                    "viewsNum": vnum,
+                    "url": url,
+                })
+        if total_views > 0:
+            tt["lifetimeViews"] = total_views
+        if videos:
+            videos.sort(key=lambda x: x["viewsNum"], reverse=True)
+            tt["topVideos"] = videos[:6]
+
+        if ollama_model and tt["lifetimeViews"] is None:
+            res = extract_with_ollama(ollama_model, "TikTok", page.inner_text("body"), ollama_url)
+            if res.get("lifetimeViews") is not None:
+                tt["lifetimeViews"] = int(res["lifetimeViews"])
+
+        print(f"  TikTok: {tt['followers']} followers | {tt['lifetimeViews']} views | {tt['totalLikes']} likes | {tt['contentCount']} videos")
+    except Exception as exc:
+        print(f"  TikTok sync error: {exc}")
+
+
+def sync_instagram(page, data: dict, ollama_model: str, ollama_url: str):
+    ig = data["platforms"]["instagram"]
+    print("Syncing Instagram...")
+    try:
+        page.goto("https://www.instagram.com/tesoro.poodle/", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        text = page.inner_text("body")
+        m_posts = re.search(r"([\d,.]+[KMB]?)\s+posts", text, re.I)
+        m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
+        if m_posts:
+            ig["contentCount"] = parse_compact_number(m_posts.group(1))
+        if m_foll:
+            ig["followers"] = parse_compact_number(m_foll.group(1))
+
+        # Check Reels tab for view counts & top performers
+        page.goto("https://www.instagram.com/tesoro.poodle/reels/", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        for _ in range(4):
+            page.mouse.wheel(0, 1200)
+            time.sleep(1.2)
+        reels = page.eval_on_selector_all(
+            'a[href*="/reel/"]',
+            """els => els.map(a => ({
+                url: a.href,
+                text: (a.innerText || '').trim(),
+                alt: (a.querySelector('img')?.alt || '').trim()
+            }))"""
+        )
+        seen = set()
+        top_reels = []
+        views_sum = 0
+        for r in reels:
+            url = r.get("url")
+            if not url or url in seen:
+                continue
+            seen.add(url)
+            lines = [ln.strip() for ln in (r.get("text") or "").splitlines() if ln.strip()]
+            vnum = parse_compact_number(lines[-1]) if lines else None
+            if vnum is not None:
+                views_sum += vnum
+                top_reels.append({
+                    "title": (r.get("alt") or "Instagram Reel")[:90],
+                    "views": format_compact(vnum),
+                    "viewsNum": vnum,
+                    "url": url,
+                })
+        if views_sum > 0:
+            ig["lifetimeViews"] = views_sum
+        if top_reels:
+            top_reels.sort(key=lambda x: x["viewsNum"], reverse=True)
+            ig["topVideos"] = top_reels[:6]
+
+        if ollama_model and (ig["lifetimeViews"] is None or ig["totalLikes"] is None):
+            res = extract_with_ollama(ollama_model, "Instagram", page.inner_text("body"), ollama_url)
+            for k in ("followers", "lifetimeViews", "totalLikes", "contentCount"):
+                if res.get(k) is not None:
+                    ig[k] = int(res[k])
+
+        print(f"  Instagram: {ig['followers']} followers | {ig['lifetimeViews']} views | {ig['totalLikes']} likes | {ig['contentCount']} posts")
+    except Exception as exc:
+        print(f"  Instagram sync error: {exc}")
+
+
+def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str):
+    fb = data["platforms"]["facebook"]
+    print("Syncing Facebook...")
+    try:
+        page.goto("https://www.facebook.com/tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        text = page.inner_text("body")
+        m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
+        m_likes = re.search(r"([\d,.]+[KMB]?)\s+likes", text, re.I)
+        if m_foll:
+            fb["followers"] = parse_compact_number(m_foll.group(1))
+        if m_likes:
+            fb["totalLikes"] = parse_compact_number(m_likes.group(1))
+
+        # Check Meta Business Suite Insights if logged in
+        page.goto("https://business.facebook.com/latest/insights/results", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(5)
+        suite_text = page.inner_text("body")
+        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", suite_text, re.I)
+        if m_views:
+            fb["lifetimeViews"] = parse_compact_number(m_views.group(1))
+
+        if ollama_model:
+            res = extract_with_ollama(ollama_model, "Facebook / Meta Business Suite", text + "\n" + suite_text, ollama_url)
+            for k in ("followers", "lifetimeViews", "totalLikes", "contentCount"):
+                if res.get(k) is not None:
+                    fb[k] = int(res[k])
+
+        print(f"  Facebook: {fb['followers']} followers | {fb['lifetimeViews']} views | {fb['totalLikes']} likes | {fb['contentCount']} posts")
+    except Exception as exc:
+        print(f"  Facebook sync error: {exc}")
+
+
+def sync_threads(page, data: dict, ollama_model: str, ollama_url: str):
+    th = data["platforms"]["threads"]
+    print("Syncing Threads...")
+    try:
+        page.goto("https://www.threads.com/@tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        text = page.inner_text("body")
+        m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
+        if m_foll:
+            th["followers"] = parse_compact_number(m_foll.group(1))
+
+        # Check Threads Insights page if logged in
+        page.goto("https://www.threads.com/insights", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        ins_text = page.inner_text("body")
+        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", ins_text, re.I)
+        m_likes = re.search(r"Likes\s+([\d,.]+[KMB]?)", ins_text, re.I)
+        if m_views:
+            th["lifetimeViews"] = parse_compact_number(m_views.group(1))
+        if m_likes:
+            th["totalLikes"] = parse_compact_number(m_likes.group(1))
+
+        if ollama_model:
+            res = extract_with_ollama(ollama_model, "Threads", text + "\n" + ins_text, ollama_url)
+            for k in ("followers", "lifetimeViews", "totalLikes", "contentCount"):
+                if res.get(k) is not None:
+                    th[k] = int(res[k])
+
+        print(f"  Threads: {th['followers']} followers | {th['lifetimeViews']} views | {th['totalLikes']} likes | {th['contentCount']} threads")
+    except Exception as exc:
+        print(f"  Threads sync error: {exc}")
+
+
+def append_weekly_snapshots(data: dict, today: str):
+    for key in ("youtube", "instagram", "tiktok", "facebook", "threads"):
+        p = data["platforms"][key]
+        hist = p.setdefault("weeklyHistory", [])
+        snap = {
+            "date": today,
+            "followers": p.get("followers"),
+            "lifetimeViews": p.get("lifetimeViews"),
+            "totalLikes": p.get("totalLikes"),
+            "contentCount": p.get("contentCount"),
+        }
+        if hist and hist[-1].get("date") == today:
+            hist[-1] = snap
+        else:
+            hist.append(snap)
+
+
+def git_push_stats(today: str):
+    subprocess.run(["git", "add", "stats.json"], cwd=ROOT, check=True)
+    diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
+    if diff.returncode != 0:
+        subprocess.run(["git", "commit", "-m", f"chore: weekly stats sync ({today})"], cwd=ROOT, check=True)
+        subprocess.run(["git", "push"], cwd=ROOT, check=True)
+        print("Pushed updated stats.json to GitHub.")
+    else:
+        print("No stats.json changes to push.")
+
+
+def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool):
+    from playwright.sync_api import sync_playwright
+
+    data = json.loads(STATS_PATH.read_text(encoding="utf-8"))
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+
+    with sync_playwright() as p:
+        ctx = p.chromium.launch_persistent_context(
+            str(PROFILE_DIR),
+            headless=headless,
+            viewport={"width": 1280, "height": 840},
+        )
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        sync_youtube(page, data, ollama_model, ollama_url)
+        sync_tiktok(page, data, ollama_model, ollama_url)
+        sync_instagram(page, data, ollama_model, ollama_url)
+        sync_facebook(page, data, ollama_model, ollama_url)
+        sync_threads(page, data, ollama_model, ollama_url)
+        ctx.close()
+
+    today = datetime.date.today().isoformat()
+    data["lastUpdated"] = today
+    append_weekly_snapshots(data, today)
+    STATS_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"\nSaved updated stats to {STATS_PATH}")
+
+    if push:
+        git_push_stats(today)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Local weekly stats sync for Tesoro (@tesoro.poodle).")
+    parser.add_argument("--login", action="store_true", help="Open browser tabs to log in once and save cookies locally.")
+    parser.add_argument("--headless", action="store_true", help="Run browser invisibly during sync.")
+    parser.add_argument("--ollama-model", default="", help="Optional local Ollama model name (e.g. llama3.2, qwen2.5:7b) for resilient extraction.")
+    parser.add_argument("--ollama-url", default="http://localhost:11434", help="Local Ollama API base URL.")
+    parser.add_argument("--push", action="store_true", help="Auto-commit and push stats.json to GitHub after syncing.")
+    args = parser.parse_args()
+
+    if args.login:
+        run_login_flow()
+    else:
+        run_sync(args.headless, args.ollama_model, args.ollama_url, args.push)
+
+
+if __name__ == "__main__":
+    main()
