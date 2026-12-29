@@ -5,7 +5,11 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHON_BIN="$(command -v python3)"
+if [ -x "$REPO_DIR/.venv/bin/python3" ]; then
+  PYTHON_BIN="$REPO_DIR/.venv/bin/python3"
+else
+  PYTHON_BIN="$(command -v python3)"
+fi
 OLLAMA_MODEL="${1:-}"
 EXTRA_ARGS="--headless --push"
 if [ -n "$OLLAMA_MODEL" ]; then
