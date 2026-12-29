@@ -3,9 +3,9 @@
     "name": "Tesoro",
     "handle": "@tesoro.poodle",
     "breed": "Miniature Poodle",
-    "born": "July 2026",
-    "accountOrigination": "2025-10-05",
-    "accountOriginationLabel": "Oct 5, 2025",
+    "born": "July 31, 2026",
+    "accountOrigination": "2026-10-05",
+    "accountOriginationLabel": "Oct 5, 2026",
     "location": "UAE · USA · Canada",
     "bio": "Hi, I'm Tesoro 🖤 A miniature poodle with a BIG personality 🐩 Sharing my daily adventures, funny moments, puppy life and a little bit of mischief.",
     "avatar": "assets/avatar.jpg",
@@ -13,7 +13,7 @@
   },
   "lastUpdated": "2026-12-28",
   "monthlyHistory": [
-    { "month": "2025-10", "label": "Oct 2025", "views": 0, "followers": 0, "likes": 0, "note": "Account origination (Oct 5, 2025)" },
+    { "month": "2026-10", "label": "Oct 2026", "views": 0, "followers": 0, "likes": 0, "note": "Account origination (Oct 5, 2026)" },
     { "month": "2026-12", "label": "Dec 2026", "views": 77196, "followers": 251, "likes": 4672, "note": "Live snapshot" }
   ],
   "platforms": {
@@ -28,7 +28,7 @@
       "totalLikes": null,
       "contentLabel": "Videos",
       "contentCount": 44,
-      "createdOn": "Oct 5, 2025",
+      "createdOn": "Oct 5, 2026",
       "grade": "C-",
       "ranks": [
         { "label": "SB Rank", "value": "1,217,079th" },
@@ -89,7 +89,7 @@
       "engagementRate": 69,
       "avgLikes": 96.19,
       "avgComments": 7.31,
-      "createdOn": "Oct 5, 2025",
+      "createdOn": "Oct 5, 2026",
       "grade": "B+",
       "ranks": [
         { "label": "SB Rank", "value": "46,129th" },
@@ -107,7 +107,7 @@
         { "date": "2026-12-28", "followers": 150, "lifetimeViews": null, "totalLikes": 4136, "contentCount": 43 }
       ],
       "topVideos": [],
-      "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2025."
+      "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2026."
     },
     "tiktok": {
       "name": "TikTok",
@@ -121,7 +121,7 @@
       "contentLabel": "Videos",
       "contentCount": 43,
       "following": 26,
-      "createdOn": "Oct 5, 2025",
+      "createdOn": "Oct 5, 2026",
       "grade": null,
       "ranks": [],
       "extraMetrics": [
@@ -152,7 +152,7 @@
         { "date": "2026-12-28", "followers": 17, "lifetimeViews": null, "totalLikes": 536, "contentCount": 43 }
       ],
       "topVideos": [],
-      "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos). Run scripts/sync_local.py to sum lifetime video views & top TikToks since Oct 5, 2025."
+      "sourceNote": "Live totals from TikTok (17 followers, 536 likes, 43 videos). Run scripts/sync_local.py to sum lifetime video views & top TikToks since Oct 5, 2026."
     },
     "facebook": {
       "name": "Facebook",
@@ -165,14 +165,14 @@
       "totalLikes": null,
       "contentLabel": "Posts & Reels",
       "contentCount": null,
-      "createdOn": "Oct 5, 2025",
+      "createdOn": "Oct 5, 2026",
       "grade": null,
       "ranks": [],
       "extraMetrics": [],
       "dailyMetrics": [],
       "weeklyHistory": [],
       "topVideos": [],
-      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Oct 5, 2025."
+      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Oct 5, 2026."
     },
     "threads": {
       "name": "Threads",
@@ -185,7 +185,7 @@
       "totalLikes": null,
       "contentLabel": "Threads",
       "contentCount": null,
-      "createdOn": "Oct 5, 2025",
+      "createdOn": "Oct 5, 2026",
       "grade": null,
       "ranks": [],
       "topics": ["Pets", "Dogs of Threads", "Poodles of Threads"],
@@ -204,7 +204,7 @@
         { "date": "2026-12-28", "followers": 4, "lifetimeViews": null, "totalLikes": null, "contentCount": null }
       ],
       "topVideos": [],
-      "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Oct 5, 2025."
+      "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Oct 5, 2026."
     }
   }
 }

@@ -5,7 +5,7 @@ Local weekly stats sync for Tesoro (@tesoro.poodle).
 One-time login (saves cookies locally in ~/.tesoro-stats-browser, never in git):
     python3 scripts/sync_local.py --login
 
-Weekly sync (pulls lifetime views since Oct 5, 2025, likes, followers, content & top performers):
+Weekly sync (pulls lifetime views since Oct 5, 2026, likes, followers, content & top performers):
     python3 scripts/sync_local.py
 
 With local Ollama model fallback (resilient to Meta/TikTok UI changes):
@@ -26,7 +26,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATS_PATH = ROOT / "stats.json"
 PROFILE_DIR = pathlib.Path.home() / ".tesoro-stats-browser"
-ORIGINATION_DATE = "2025-10-05"
+ORIGINATION_DATE = "2026-10-05"
 
 
 def parse_compact_number(raw: str):
