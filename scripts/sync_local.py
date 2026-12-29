@@ -79,27 +79,38 @@ def extract_with_ollama(model: str, platform: str, page_text: str, ollama_url: s
         return {}
 
 
+def launch_browser_context(p, headless: bool = False):
+    common_kwargs = dict(
+        headless=headless,
+        viewport=None,
+        args=["--disable-blink-features=AutomationControlled"],
+        ignore_default_args=["--enable-automation"],
+    )
+    try:
+        return p.chromium.launch_persistent_context(
+            str(PROFILE_DIR), channel="chrome", **common_kwargs
+        )
+    except Exception:
+        return p.chromium.launch_persistent_context(str(PROFILE_DIR), **common_kwargs)
+
+
 def run_login_flow():
     from playwright.sync_api import sync_playwright
 
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Opening Chromium with persistent profile at: {PROFILE_DIR}")
-    print("Log into each platform tab (YouTube Studio, Instagram, Facebook/Meta Business Suite, TikTok, Threads).")
+    print(f"Opening Chrome with persistent profile at: {PROFILE_DIR}")
+    print("Log into each platform tab (Instagram, Facebook, Threads, TikTok, YouTube Studio).")
     print("When finished, come back here and press Enter to save your session.\n")
 
     urls = [
         "https://www.instagram.com/accounts/login/",
-        "https://business.facebook.com/latest/insights/overview",
+        "https://www.facebook.com/",
         "https://www.threads.com/login",
         "https://www.tiktok.com/login",
         "https://studio.youtube.com/",
     ]
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            str(PROFILE_DIR),
-            headless=False,
-            viewport={"width": 1280, "height": 840},
-        )
+        ctx = launch_browser_context(p, headless=False)
         for i, url in enumerate(urls):
             page = ctx.pages[0] if i == 0 and ctx.pages else ctx.new_page()
             try:
@@ -108,7 +119,7 @@ def run_login_flow():
                 pass
         input("Press Enter once you have logged into all platforms... ")
         ctx.close()
-    print("Session saved! You can now run: python3 scripts/sync_local.py")
+    print("Session saved! You can now run: python scripts/sync_local.py --push")
 
 
 def sync_youtube(page, data: dict, ollama_model: str, ollama_url: str):
@@ -440,11 +451,7 @@ def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool):
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            str(PROFILE_DIR),
-            headless=headless,
-            viewport={"width": 1280, "height": 840},
-        )
+        ctx = launch_browser_context(p, headless=headless)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         sync_youtube(page, data, ollama_model, ollama_url)
         sync_tiktok(page, data, ollama_model, ollama_url)
