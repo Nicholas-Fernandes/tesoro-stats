@@ -165,14 +165,14 @@
       "totalLikes": null,
       "contentLabel": "Posts & Reels",
       "contentCount": null,
-      "createdOn": "Oct 5, 2026",
+      "createdOn": "Dec 1, 2026",
       "grade": null,
       "ranks": [],
       "extraMetrics": [],
       "dailyMetrics": [],
       "weeklyHistory": [],
       "topVideos": [],
-      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Oct 5, 2026."
+      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Dec 1, 2026."
     },
     "threads": {
       "name": "Threads",
@@ -185,7 +185,7 @@
       "totalLikes": null,
       "contentLabel": "Threads",
       "contentCount": null,
-      "createdOn": "Oct 5, 2026",
+      "createdOn": "Dec 1, 2026",
       "grade": null,
       "ranks": [],
       "topics": ["Pets", "Dogs of Threads", "Poodles of Threads"],
@@ -204,7 +204,7 @@
         { "date": "2026-12-28", "followers": 4, "lifetimeViews": null, "totalLikes": null, "contentCount": null }
       ],
       "topVideos": [],
-      "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Oct 5, 2026."
+      "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Dec 1, 2026."
     }
   }
 }
