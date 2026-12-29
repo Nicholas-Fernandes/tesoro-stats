@@ -1073,6 +1073,220 @@
       .hero-kpi-val { font-size: 18px; }
       .stat-card-value { font-size: 24px; }
     }
+
+    /* Milestone Progress Tracker */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .milestone-grid { grid-template-columns: 1fr; }
+    }
+
+    .milestone-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .milestone-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .milestone-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--text-muted);
+    }
+
+    .milestone-pct {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-nums {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    .milestone-nums span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .milestone-eta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .age-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid color-mix(in srgb, var(--green) 24%, transparent);
+    }
+
+    .best-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Sponsor / Media Kit Mode */
+    body.kit-mode .topbar,
+    body.kit-mode .hero-card,
+    body.kit-mode footer { display: none; }
+
+    .kit-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .kit-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .kit-banner {
+      height: 150px;
+      background: #1c1917 url("assets/banner.jpg") center/cover no-repeat;
+      position: relative;
+    }
+
+    .kit-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17,16,15,0.12) 0%, rgba(17,16,15,0.62) 100%);
+    }
+
+    .kit-body {
+      padding: 20px 28px 28px;
+    }
+
+    .kit-head {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .kit-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 720px) {
+      .kit-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kit-kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .kit-kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .kit-kpi-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .kit-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kit-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .kit-cols { grid-template-columns: 1fr; }
+    }
+
+    .kit-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .kit-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .kit-toolbar, .topbar, .hero-card, footer, .modal-backdrop { display: none !important; }
+      .container { max-width: 100%; padding: 0 !important; }
+      .kit-sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; }
+      .kit-banner { height: 120px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .kit-kpi, .video-item, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -1088,6 +1302,7 @@
       <div class="topbar-actions">
         <span class="updated-pill" id="updated-pill">Updated 2026-12-28</span>
         <button class="btn btn-outline icon-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">☾</button>
+        <button class="btn btn-outline" onclick="toggleKitMode(true)" id="media-kit-btn">Media Kit</button>
         <button class="btn btn-outline" onclick="copyEmbedLink()" id="copy-embed-btn">Notion Embed</button>
         <button class="btn btn-white" onclick="openEditModal()">Edit Stats</button>
       </div>
@@ -1108,6 +1323,7 @@
             <div class="hero-title-row">
               <h1 class="hero-name" id="hero-name">Tesoro</h1>
               <span class="hero-handle" id="hero-handle">@tesoro.poodle</span>
+              <span class="age-pill" id="hero-age">5 months old</span>
               <span class="hero-platform-pill" id="hero-pill">Since Oct 5, 2026</span>
             </div>
             <div class="hero-kpis" id="hero-kpis"></div>
@@ -1370,6 +1586,338 @@
     let activeTab = "overview";
     let topFilter = "all";
     let allTimeMetric = "views";
+    let kitMode = false;
+
+    function getPuppyAgeLabel(birthIso = "2026-07-31") {
+      const born = new Date(birthIso + "T00:00:00");
+      const now = new Date();
+      let months = (now.getFullYear() - born.getFullYear()) * 12 + (now.getMonth() - born.getMonth());
+      if (now.getDate() < born.getDate()) months -= 1;
+      if (months < 0) return "Puppy";
+      if (months === 0) {
+        const days = Math.max(1, Math.floor((now - born) / 86400000));
+        return `${days} day${days === 1 ? "" : "s"} old`;
+      }
+      if (months < 12) return `${months} month${months === 1 ? "" : "s"} old`;
+      const yrs = Math.floor(months / 12);
+      const rem = months % 12;
+      if (rem === 0) return `${yrs} year${yrs === 1 ? "" : "s"} old`;
+      return `${yrs} yr${yrs === 1 ? "" : "s"} ${rem} mo${rem === 1 ? "" : "s"} old`;
+    }
+
+    function parseCreatedDate(label) {
+      if (!label) return new Date("2026-10-05T00:00:00");
+      const parsed = Date.parse(label);
+      return Number.isNaN(parsed) ? new Date("2026-10-05T00:00:00") : new Date(parsed);
+    }
+
+    function nextMilestoneTarget(current, ladder) {
+      const val = Number(current) || 0;
+      for (const step of ladder) {
+        if (step > val) return step;
+      }
+      return Math.ceil((val + 1) / 1000000) * 1000000;
+    }
+
+    function fmtCompact(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + "M";
+      if (n >= 1000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + "K";
+      return String(n);
+    }
+
+    function projectEta(current, target, dailyRate) {
+      if (!dailyRate || dailyRate <= 0) return "Sync weekly to project ETA";
+      const remaining = Math.max(0, target - current);
+      if (remaining === 0) return "Reached!";
+      const days = Math.ceil(remaining / dailyRate);
+      if (days > 730) return `~${(days / 365).toFixed(1)} yrs at current pace`;
+      const dt = new Date();
+      dt.setDate(dt.getDate() + days);
+      return `Est. ${dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+    }
+
+    function renderMilestoneTracker(scopeKey) {
+      const now = new Date();
+      const viewsLadder = [10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+      const followersLadder = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+      const likesLadder = [1000, 2500, 5000, 10000, 25000, 50000, 100000];
+
+      let title = "Milestone Progress Tracker";
+      let items = [];
+
+      if (scopeKey === "overview") {
+        const totals = getTotals();
+        const origin = parseCreatedDate(statsData.pet.accountOriginationLabel || "Oct 5, 2026");
+        const daysActive = Math.max(14, Math.floor((now - origin) / 86400000));
+        const ytDaily = statsData.platforms.youtube.dailyMetrics || [];
+        const ytViewsDaily = ytDaily.length ? ytDaily.reduce((a, d) => a + (d.viewsDelta || 0), 0) / ytDaily.length : totals.views / daysActive;
+        const ytSubsDaily = ytDaily.length ? ytDaily.reduce((a, d) => a + (d.followersDelta || 0), 0) / ytDaily.length : 0;
+        const followersDaily = Math.max(ytSubsDaily, totals.followers / daysActive);
+        const likesDaily = totals.likes / daysActive;
+
+        items = [
+          { label: "Lifetime Views", cur: totals.views, target: nextMilestoneTarget(totals.views, viewsLadder), rate: Math.max(ytViewsDaily, totals.views / daysActive), color: "#c47d2b" },
+          { label: "Total Followers", cur: totals.followers, target: nextMilestoneTarget(totals.followers, followersLadder), rate: followersDaily, color: "#c13584" },
+          { label: "Total Likes", cur: totals.likes, target: nextMilestoneTarget(totals.likes, likesLadder), rate: likesDaily, color: "#15803d" }
+        ];
+      } else {
+        const p = statsData.platforms[scopeKey];
+        const meta = PLATFORM_META[scopeKey];
+        title = `${p.name} Milestone Progress`;
+        const origin = parseCreatedDate(p.createdOn || "Oct 5, 2026");
+        const daysActive = Math.max(7, Math.floor((now - origin) / 86400000));
+        const dm = p.dailyMetrics || [];
+        const viewsRate = dm.length && dm[0].viewsDelta !== undefined
+          ? dm.reduce((a, d) => a + (d.viewsDelta || 0), 0) / dm.length
+          : (p.lifetimeViews || 0) / daysActive;
+        const folRate = dm.length && dm[0].followersDelta !== undefined
+          ? Math.max(0.05, dm.reduce((a, d) => a + (d.followersDelta || 0), 0) / dm.length)
+          : (p.followers || 0) / daysActive;
+        const likesRate = dm.length && dm[0].likesDelta !== undefined
+          ? dm.reduce((a, d) => a + (d.likesDelta || 0), 0) / dm.length
+          : (p.totalLikes || 0) / daysActive;
+
+        items = [
+          { label: `${p.name} Views`, cur: p.lifetimeViews || 0, target: nextMilestoneTarget(p.lifetimeViews || 0, viewsLadder), rate: viewsRate, color: meta.dot },
+          { label: p.followersLabel, cur: p.followers || 0, target: nextMilestoneTarget(p.followers || 0, followersLadder), rate: folRate, color: meta.accent },
+          { label: `${p.name} Likes`, cur: p.totalLikes || 0, target: nextMilestoneTarget(p.totalLikes || 0, likesLadder), rate: likesRate, color: "#15803d" }
+        ];
+      }
+
+      const cards = items.map(it => {
+        const pct = Math.min(100, Math.round((it.cur / it.target) * 100));
+        const left = Math.max(0, it.target - it.cur);
+        const weekly = it.rate > 0 ? `+${fmt(Math.round(it.rate * 7))}/wk` : "—";
+        return `
+          <div class="milestone-card">
+            <div class="milestone-top">
+              <span class="milestone-title">${it.label}</span>
+              <span class="milestone-pct">${pct}%</span>
+            </div>
+            <div class="milestone-nums">${fmt(it.cur)} <span>/ ${fmtCompact(it.target)}</span></div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${Math.max(pct, it.cur > 0 ? 3 : 0)}%; background:${it.color}"></div>
+            </div>
+            <div class="milestone-eta">
+              <span>${fmt(left)} to go (${weekly})</span>
+              <strong>${projectEta(it.cur, it.target, it.rate)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">${title}</h2>
+            <span class="panel-subtitle">Projected dates estimated from current weekly pace</span>
+          </div>
+          <div class="milestone-grid">${cards}</div>
+        </div>
+      `;
+    }
+
+    function renderEngagementCadence() {
+      const now = new Date();
+      const rowsData = PLATFORM_KEYS.map(key => {
+        const p = statsData.platforms[key];
+        const meta = PLATFORM_META[key];
+        const origin = parseCreatedDate(p.createdOn || "Oct 5, 2026");
+        const weeksActive = Math.max(1, (now - origin) / (7 * 86400000));
+        const postsPerWeek = (typeof p.contentCount === "number" && p.contentCount > 0)
+          ? (p.contentCount / weeksActive)
+          : null;
+        const viewsPerPost = (typeof p.lifetimeViews === "number" && typeof p.contentCount === "number" && p.contentCount > 0)
+          ? Math.round(p.lifetimeViews / p.contentCount)
+          : null;
+        const likesPerPost = (typeof p.totalLikes === "number" && typeof p.contentCount === "number" && p.contentCount > 0)
+          ? (p.totalLikes / p.contentCount)
+          : null;
+        const likesPer1k = (typeof p.totalLikes === "number" && typeof p.lifetimeViews === "number" && p.lifetimeViews > 0)
+          ? ((p.totalLikes / p.lifetimeViews) * 1000)
+          : null;
+        return { key, p, meta, postsPerWeek, viewsPerPost, likesPerPost, likesPer1k };
+      });
+
+      const bestViews = Math.max(...rowsData.map(r => r.viewsPerPost || 0), 0);
+      const bestLikes = Math.max(...rowsData.map(r => r.likesPerPost || 0), 0);
+
+      const rows = rowsData.map(r => {
+        const isBestViews = bestViews > 0 && r.viewsPerPost === bestViews;
+        const isBestLikes = bestLikes > 0 && r.likesPerPost === bestLikes;
+        const badge = isBestViews
+          ? `<span class="best-badge">Top Reach</span>`
+          : isBestLikes
+            ? `<span class="best-badge">Top Engagement</span>`
+            : "";
+        return `
+          <tr class="clickable" onclick="selectTab('${r.key}')">
+            <td><span class="plat-dot" style="background:${r.meta.dot}"></span><strong>${r.p.name}</strong>${badge}</td>
+            <td class="num">${r.postsPerWeek !== null ? `${r.postsPerWeek.toFixed(1)} / wk` : "—"}</td>
+            <td class="num"><strong>${r.viewsPerPost !== null ? fmt(r.viewsPerPost) : "—"}</strong></td>
+            <td class="num">${r.likesPerPost !== null ? r.likesPerPost.toFixed(1) : "—"}</td>
+            <td class="num">${r.p.engagementRate ? `<span class="delta-pos">${r.p.engagementRate}%</span>` : (r.likesPer1k !== null ? `${r.likesPer1k.toFixed(1)} / 1K` : "—")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Engagement &amp; Posting Cadence</h2>
+            <span class="panel-subtitle">Per-post performance across platforms</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th class="num">Posting Pace</th>
+                  <th class="num">Avg Views / Post</th>
+                  <th class="num">Avg Likes / Post</th>
+                  <th class="num">Engagement / Likes per 1K</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMediaKit() {
+      const pet = statsData.pet;
+      const totals = getTotals();
+      const age = getPuppyAgeLabel("2026-07-31");
+      const topClips = getAllTopPerformers().slice(0, 4);
+      const topClipViews = topClips.length ? topClips[0].views : "36K";
+      const igEng = statsData.platforms.instagram.engagementRate || 69;
+
+      const activePlatforms = PLATFORM_KEYS
+        .map(k => ({ key: k, p: statsData.platforms[k], meta: PLATFORM_META[k] }))
+        .filter(x => x.p.followers || x.p.lifetimeViews || x.p.totalLikes);
+
+      return `
+        <div class="kit-toolbar">
+          <button class="btn btn-outline" onclick="toggleKitMode(false)">← Back to Dashboard</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="copyKitLink()" id="copy-kit-btn">Copy Shareable Kit URL</button>
+            <button class="btn btn-primary" onclick="window.print()">Download 1-Page PDF</button>
+          </div>
+        </div>
+
+        <article class="kit-sheet">
+          <div class="kit-banner"></div>
+          <div class="kit-body">
+            <div class="kit-head">
+              <div class="avatar-wrap" style="margin-top:-74px;">
+                <img class="avatar" src="${pet.avatar}" alt="${pet.name}" />
+              </div>
+              <div style="flex:1; min-width:240px;">
+                <div class="hero-title-row" style="margin-bottom:6px;">
+                  <h1 class="hero-name">${pet.name}</h1>
+                  <span class="hero-handle">${pet.handle}</span>
+                  <span class="age-pill">${age}</span>
+                  <span class="hero-platform-pill">Creator Media Kit</span>
+                </div>
+                <p style="font-size:13.5px; color:var(--text-muted); max-width:640px;">
+                  ${pet.bio} · <strong>${pet.breed}</strong> · Born ${pet.born || "July 31, 2026"} · ${pet.location}
+                </p>
+              </div>
+            </div>
+
+            <div class="kit-kpis">
+              <div class="kit-kpi">
+                <div class="kit-kpi-val">${fmt(totals.views)}+</div>
+                <div class="kit-kpi-lbl">Lifetime Video Views</div>
+                <div class="kit-kpi-sub">Since ${pet.accountOriginationLabel || "Oct 5, 2026"}</div>
+              </div>
+              <div class="kit-kpi">
+                <div class="kit-kpi-val">${igEng}%</div>
+                <div class="kit-kpi-lbl">Instagram Engagement</div>
+                <div class="kit-kpi-sub">Grade ${statsData.platforms.instagram.grade || "B+"} · Avg 96 likes/post</div>
+              </div>
+              <div class="kit-kpi">
+                <div class="kit-kpi-val">${fmt(totals.likes)}+</div>
+                <div class="kit-kpi-lbl">Total Audience Likes</div>
+                <div class="kit-kpi-sub">High-affinity pet audience</div>
+              </div>
+              <div class="kit-kpi">
+                <div class="kit-kpi-val">${topClipViews}</div>
+                <div class="kit-kpi-lbl">Top Viral Short</div>
+                <div class="kit-kpi-sub">Across 5 active platforms</div>
+              </div>
+            </div>
+
+            <div class="kit-cols">
+              <div>
+                <div class="kit-section-title">Platform Presence</div>
+                <div class="video-list">
+                  ${activePlatforms.map(x => `
+                    <a class="video-item" href="${x.p.url}" target="_blank" rel="noopener">
+                      <div class="video-left">
+                        <span class="plat-dot" style="background:${x.meta.dot}; width:10px; height:10px; margin-right:0;"></span>
+                        <div>
+                          <div class="video-title">${x.p.name} <span style="font-weight:500;color:var(--text-muted)">${x.p.handle}</span></div>
+                          <div style="font-size:11.5px;color:var(--text-muted)">
+                            ${x.p.lifetimeViews ? `${fmt(x.p.lifetimeViews)} views` : ""}${x.p.lifetimeViews && x.p.totalLikes ? " · " : ""}${x.p.totalLikes ? `${fmt(x.p.totalLikes)} likes` : ""}${!x.p.lifetimeViews && !x.p.totalLikes ? `Active since ${x.p.createdOn || "Oct 5, 2026"}` : ""}
+                          </div>
+                        </div>
+                      </div>
+                      <span class="video-views">${fmt(x.p.followers)} ${x.p.followersLabel}</span>
+                    </a>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div>
+                <div class="kit-section-title">Top Performing Viral Clips</div>
+                <div class="video-list">
+                  ${topClips.map((v, i) => `
+                    <a class="video-item" href="${v.url}" target="_blank" rel="noopener">
+                      <div class="video-left">
+                        <span class="rank-badge ${i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : ""}">#${i + 1}</span>
+                        <span class="video-title">${v.title}</span>
+                      </div>
+                      <span class="video-views">${v.views} views</span>
+                    </a>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="kit-footer">
+              <span><strong>Available for:</strong> Pet brand partnerships · Sponsored Reels &amp; Shorts · UGC · Product features</span>
+              <span>${pet.handle} · Updated ${statsData.lastUpdated}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleKitMode(enable) {
+      kitMode = !!enable;
+      document.body.classList.toggle("kit-mode", kitMode);
+      if (history.replaceState) {
+        const url = new URL(window.location);
+        if (kitMode) url.searchParams.set("kit", "1");
+        else url.searchParams.delete("kit");
+        history.replaceState(null, "", url);
+      }
+      render();
+    }
+
+    function copyKitLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("kit", "1");
+      url.searchParams.delete("embed");
+      navigator.clipboard?.writeText(url.toString());
+      const btn = document.getElementById("copy-kit-btn");
+      if (!btn) return;
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    }
 
     const fmt = (n) => (n === null || n === undefined || n === "") ? null : Number(n).toLocaleString("en-US");
 
@@ -1436,6 +1984,8 @@
       const since = pet.accountOriginationLabel || "Oct 5, 2026";
       document.getElementById("updated-pill").textContent = `Updated ${statsData.lastUpdated}`;
       document.getElementById("hero-name").textContent = pet.name;
+      const ageEl = document.getElementById("hero-age");
+      if (ageEl) ageEl.textContent = getPuppyAgeLabel("2026-07-31");
 
       const linksEl = document.getElementById("hero-links");
       const kpisEl = document.getElementById("hero-kpis");
@@ -1881,6 +2431,7 @@
               </div>
               <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">${statsData.pet.bio}</p>
               <div class="pills" style="margin-bottom:0">
+                <span class="pill">${getPuppyAgeLabel("2026-07-31")}</span>
                 <span class="pill">Born: ${statsData.pet.born || "July 31, 2026"}</span>
                 <span class="pill">Origination: ${since}</span>
                 <span class="pill">${statsData.pet.breed}</span>
@@ -1890,7 +2441,9 @@
           </div>
         </div>
 
+        ${renderEngagementCadence()}
         ${renderYoYAndMonthlySection()}
+        ${renderMilestoneTracker("overview")}
       `;
     }
 
@@ -2192,6 +2745,7 @@
         ${coreCards}
         ${rankCards}
         ${rightCol ? `<div class="two-col"><div>${leftCol}</div><div>${rightCol}</div></div>` : leftCol}
+        ${renderMilestoneTracker(key)}
         <div class="source-note">
           <span>${p.sourceNote || ""}</span>
           <button class="btn btn-outline" style="padding:5px 11px;font-size:12px" onclick="openEditModal('${key}')">Update ${p.name} Stats</button>
@@ -2200,10 +2754,14 @@
     }
 
     function render() {
-      applyTheme(activeTab);
+      applyTheme(kitMode ? "overview" : activeTab);
+      const content = document.getElementById("tab-content");
+      if (kitMode) {
+        content.innerHTML = renderMediaKit();
+        return;
+      }
       renderHero();
       renderTabs();
-      const content = document.getElementById("tab-content");
       if (activeTab === "overview") content.innerHTML = renderOverview();
       else if (activeTab === "top") content.innerHTML = renderTopPerformers();
       else content.innerHTML = renderPlatformTab(activeTab);
@@ -2418,6 +2976,10 @@
       const params = new URLSearchParams(window.location.search);
       if (params.get("embed") === "1") {
         document.body.classList.add("embed-mode");
+      }
+      if (params.get("kit") === "1") {
+        kitMode = true;
+        document.body.classList.add("kit-mode");
       }
       const tabParam = params.get("tab") || window.location.hash.replace("#", "");
       if (tabParam && PLATFORM_META[tabParam]) {
