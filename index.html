@@ -1326,7 +1326,6 @@
         <button class="btn btn-outline icon-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">☾</button>
         <button class="btn btn-outline" onclick="toggleKitMode(true)" id="media-kit-btn">Media Kit</button>
         <button class="btn btn-outline" onclick="copyEmbedLink()" id="copy-embed-btn">Notion Embed</button>
-        <button class="btn btn-white" onclick="openEditModal()">Edit Stats</button>
       </div>
     </div>
   </header>
@@ -2581,9 +2580,8 @@
           ${coreCards}
           <div class="panel">
             <div class="empty-callout">
-              <h3>Sync Tesoro's Facebook Stats</h3>
-              <p>Run <code>python3 scripts/sync_local.py --login</code> once on your laptop to log into Facebook / Meta Business Suite, then weekly syncs will automatically populate lifetime views, likes, followers, and posts since ${since}.</p>
-              <button class="btn btn-primary" onclick="openEditModal('facebook')">Or Enter Facebook Stats Manually</button>
+              <h3>Tesoro's Facebook Stats</h3>
+              <p>Facebook launched ${since}. Stats refresh automatically on the weekly Monday 12 PM sync.</p>
             </div>
           </div>
         `;
@@ -2748,7 +2746,6 @@
         <div class="panel">
           <div class="panel-header">
             <h2 class="panel-title">Additional Statistics</h2>
-            ${(p.lifetimeViews === null || p.totalLikes === null) ? `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick="openEditModal('${key}')">+ Edit Stats</button>` : ""}
           </div>
           <div class="mini-grid">
             ${p.extraMetrics.map(m => `
@@ -2771,7 +2768,6 @@
         ${renderMilestoneTracker(key)}
         <div class="source-note">
           <span>${p.sourceNote || ""}</span>
-          <button class="btn btn-outline" style="padding:5px 11px;font-size:12px" onclick="openEditModal('${key}')">Update ${p.name} Stats</button>
         </div>
       `;
     }
