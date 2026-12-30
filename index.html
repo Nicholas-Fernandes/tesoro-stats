@@ -325,6 +325,28 @@
       border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
     }
 
+    .insights-shortcut {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 15px;
+      line-height: 1;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .insights-shortcut:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
     .hero-kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -1300,7 +1322,7 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span class="updated-pill" id="updated-pill">Updated 2026-12-28</span>
+        <span class="updated-pill" id="updated-pill">Updated 2026-12-30 · Next stats update on Monday</span>
         <button class="btn btn-outline icon-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">☾</button>
         <button class="btn btn-outline" onclick="toggleKitMode(true)" id="media-kit-btn">Media Kit</button>
         <button class="btn btn-outline" onclick="copyEmbedLink()" id="copy-embed-btn">Notion Embed</button>
@@ -1325,6 +1347,7 @@
               <span class="hero-handle" id="hero-handle">@tesoro.poodle</span>
               <span class="age-pill" id="hero-age">5 months old</span>
               <span class="hero-platform-pill" id="hero-pill">Since Oct 5, 2026</span>
+              <a class="insights-shortcut" href="insights.html" aria-label="Insights">📊</a>
             </div>
             <div class="hero-kpis" id="hero-kpis"></div>
           </div>
@@ -1982,7 +2005,7 @@
     function renderHero() {
       const pet = statsData.pet;
       const since = pet.accountOriginationLabel || "Oct 5, 2026";
-      document.getElementById("updated-pill").textContent = `Updated ${statsData.lastUpdated}`;
+      document.getElementById("updated-pill").textContent = `Updated ${statsData.lastUpdated} · Next stats update on Monday`;
       document.getElementById("hero-name").textContent = pet.name;
       const ageEl = document.getElementById("hero-age");
       if (ageEl) ageEl.textContent = getPuppyAgeLabel("2026-07-31");

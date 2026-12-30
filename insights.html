@@ -643,7 +643,7 @@
       timezone: "GST (Dubai, UTC+4)",
       platforms: {}
     };
-    let activePlat = "instagram";
+    let activePlat = "all";
     let showSample = false;
 
     function applyTheme(mode) {
@@ -826,10 +826,10 @@
 
     function render() {
       document.getElementById("updated-sub").textContent =
-        `Unlisted creator view · Timezone: ${data.timezone || "GST (Dubai, UTC+4)"} · Updated ${data.lastUpdated || "—"}`;
+        `Unlisted creator view · Timezone: ${data.timezone || "GST (Dubai, UTC+4)"} · Updated ${data.lastUpdated || "—"} · Next stats update on Monday`;
 
       const tabsEl = document.getElementById("plat-tabs");
-      tabsEl.innerHTML = ["instagram", "youtube", "tiktok", "facebook", "all"].map(k => `
+      tabsEl.innerHTML = ["all", "instagram", "youtube", "tiktok", "facebook"].map(k => `
         <button class="tab ${activePlat === k ? "active" : ""}" onclick="selectPlat('${k}')">${PLAT_LABELS[k]}</button>
       `).join("");
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs a weekly schedule (Mondays at 9:00 AM) to run scripts/sync_local.py --headless --push
+# Installs a weekly schedule (Mondays at 12:00 PM) to run scripts/sync_local.py --headless --push
 # Optional: pass an Ollama model name as the first argument, e.g.:
 #   ./scripts/install_weekly_schedule.sh llama3.2
 set -euo pipefail
@@ -41,7 +41,7 @@ $(if [ -n "$OLLAMA_MODEL" ]; then echo "    <string>--ollama-model</string><stri
     <key>Weekday</key>
     <integer>1</integer>
     <key>Hour</key>
-    <integer>9</integer>
+    <integer>12</integer>
     <key>Minute</key>
     <integer>0</integer>
   </dict>
@@ -54,9 +54,9 @@ $(if [ -n "$OLLAMA_MODEL" ]; then echo "    <string>--ollama-model</string><stri
 EOF
   launchctl unload "$PLIST" 2>/dev/null || true
   launchctl load "$PLIST"
-  echo "Installed macOS weekly launchd job (Mondays 9:00 AM): $PLIST"
+  echo "Installed macOS weekly launchd job (Mondays 12:00 PM): $PLIST"
 else
-  CRON_CMD="0 9 * * 1 cd \"$REPO_DIR\" && \"$PYTHON_BIN\" \"$REPO_DIR/scripts/sync_local.py\" $EXTRA_ARGS >> \"$HOME/.tesoro-stats-sync.log\" 2>&1"
+  CRON_CMD="0 12 * * 1 cd \"$REPO_DIR\" && \"$PYTHON_BIN\" \"$REPO_DIR/scripts/sync_local.py\" $EXTRA_ARGS >> \"$HOME/.tesoro-stats-sync.log\" 2>&1"
   (crontab -l 2>/dev/null | grep -v "sync_local.py" || true; echo "$CRON_CMD") | crontab -
-  echo "Installed weekly cron job (Mondays 9:00 AM)."
+  echo "Installed weekly cron job (Mondays 12:00 PM)."
 fi
