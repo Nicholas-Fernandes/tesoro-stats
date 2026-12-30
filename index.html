@@ -458,6 +458,16 @@
       margin-bottom: 20px;
     }
 
+    .cards-grid.cards-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 900px) {
+      .cards-grid.cards-5 {
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      }
+    }
+
     .cards-grid.has-grade {
       grid-template-columns: 145px repeat(3, 1fr);
     }
@@ -2391,7 +2401,7 @@
       }).join("");
 
       return `
-        <div class="cards-grid">
+        <div class="cards-grid cards-5">
           <div class="stat-card">
             <div class="stat-card-value">${fmt(totals.followers)}</div>
             <div class="stat-card-label">Total Followers</div>
