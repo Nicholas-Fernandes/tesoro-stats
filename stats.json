@@ -24,7 +24,7 @@
     {
       "month": "2026-12",
       "label": "Dec 2026",
-      "views": 170429,
+      "views": 166176,
       "followers": 253,
       "likes": 4686,
       "note": "Synced 2026-12-30"
@@ -317,7 +317,7 @@
       "socialbladeUrl": "https://socialblade.com/instagram/user/tesoro.poodle",
       "followersLabel": "Followers",
       "followers": 151,
-      "lifetimeViews": 79084,
+      "lifetimeViews": 74831,
       "totalLikes": 4136,
       "contentLabel": "Posts & Reels",
       "contentCount": 44,
@@ -371,7 +371,7 @@
         {
           "date": "2026-12-30",
           "followers": 151,
-          "lifetimeViews": 79084,
+          "lifetimeViews": 74831,
           "totalLikes": 4136,
           "contentCount": 44
         }
@@ -391,9 +391,15 @@
         },
         {
           "title": "Instagram Reel",
-          "views": "7.8K",
-          "viewsNum": 7833,
-          "url": "https://www.instagram.com/tesoro.poodle/reel/DhXX2uNtJyG/"
+          "views": "1.8K",
+          "viewsNum": 1801,
+          "url": "https://www.instagram.com/tesoro.poodle/reel/DfogKbIosFt/"
+        },
+        {
+          "title": "Instagram Reel",
+          "views": "1.7K",
+          "viewsNum": 1659,
+          "url": "https://www.instagram.com/tesoro.poodle/reel/Df9E2t0h0Ex/"
         },
         {
           "title": "Instagram Reel",
@@ -406,12 +412,6 @@
           "views": "1.5K",
           "viewsNum": 1490,
           "url": "https://www.instagram.com/tesoro.poodle/reel/DgW7r0xNIgm/"
-        },
-        {
-          "title": "Instagram Reel",
-          "views": "1.4K",
-          "viewsNum": 1369,
-          "url": "https://www.instagram.com/tesoro.poodle/reel/DghUKE0ClR4/"
         }
       ],
       "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2026."
