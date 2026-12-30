@@ -325,8 +325,9 @@ def sync_instagram(page, data: dict, ollama_model: str, ollama_url: str):
 def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str):
     fb = data["platforms"]["facebook"]
     print("Syncing Facebook...")
+    fb_url = "https://www.facebook.com/profile.php?id=61597165134368"
     try:
-        page.goto("https://www.facebook.com/tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
+        page.goto(fb_url, wait_until="domcontentloaded", timeout=25000)
         time.sleep(4)
         text = page.inner_text("body")
         m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
@@ -336,13 +337,45 @@ def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str):
         if m_likes:
             fb["totalLikes"] = parse_compact_number(m_likes.group(1))
 
+        # Check Facebook Reels tab for reel count and views
+        page.goto(f"{fb_url}&sk=reels_tab", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        for _ in range(4):
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            time.sleep(1.2)
+        reels_links = page.evaluate("""() => {
+          return Array.from(document.querySelectorAll('a[href*="/reel/"]')).map(a => ({
+            url: a.href.split('?')[0],
+            text: (a.innerText || '').trim()
+          }));
+        }""")
+        seen_fb = set()
+        fb_views = 0
+        for r in reels_links:
+            u = r.get("url")
+            if not u or u in seen_fb:
+                continue
+            seen_fb.add(u)
+            lines = [ln.strip() for ln in (r.get("text") or "").splitlines() if ln.strip()]
+            for ln in reversed(lines):
+                v = parse_compact_number(ln)
+                if v is not None:
+                    fb_views += v
+                    break
+        if seen_fb:
+            fb["contentCount"] = len(seen_fb)
+        if fb_views > 0:
+            fb["lifetimeViews"] = fb_views
+
         # Check Meta Business Suite Insights if logged in
         page.goto("https://business.facebook.com/latest/insights/results", wait_until="domcontentloaded", timeout=25000)
         time.sleep(5)
         suite_text = page.inner_text("body")
-        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", suite_text, re.I)
+        m_views = re.search(r"(?:Facebook\s+)?Views\s+([\d,.]+[KMB]?)", suite_text, re.I)
         if m_views:
-            fb["lifetimeViews"] = parse_compact_number(m_views.group(1))
+            suite_v = parse_compact_number(m_views.group(1))
+            if suite_v and (fb["lifetimeViews"] is None or suite_v > fb["lifetimeViews"]):
+                fb["lifetimeViews"] = suite_v
 
         if ollama_model:
             res = extract_with_ollama(ollama_model, "Facebook / Meta Business Suite", text + "\n" + suite_text, ollama_url)
