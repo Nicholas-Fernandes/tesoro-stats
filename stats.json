@@ -24,7 +24,7 @@
     {
       "month": "2026-12",
       "label": "Dec 2026",
-      "views": 194046,
+      "views": 197431,
       "followers": 261,
       "likes": 6668,
       "note": "Synced 2026-12-30"
@@ -640,9 +640,9 @@
       "socialbladeUrl": null,
       "followersLabel": "Followers",
       "followers": 8,
-      "lifetimeViews": 0,
+      "lifetimeViews": 3385,
       "totalLikes": null,
-      "totalInteractions": 0,
+      "totalInteractions": 161,
       "contentLabel": "Posts & Reels",
       "contentCount": null,
       "createdOn": "Nov 29, 2026",
@@ -654,7 +654,7 @@
         {
           "date": "2026-12-30",
           "followers": 8,
-          "lifetimeViews": 0,
+          "lifetimeViews": 3385,
           "totalLikes": null,
           "contentCount": null
         }

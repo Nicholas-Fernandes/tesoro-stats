@@ -352,82 +352,81 @@ def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str, full_aud
     fb = data["platforms"]["facebook"]
     print("Syncing Facebook...")
     fb_url = "https://www.facebook.com/profile.php?id=61597165134368"
+
+    def extract_fb_card_metric(txt: str, label_regex: str):
+        """Parse Facebook Insights cards where number + optional trend arrow precede the label:
+        e.g. '3,385 ↑ 1,293%\\nViews' or '161 ↑ 519%\\nEngagement'."""
+        patterns = [
+            rf"([\d,.]+[KMB]?)\s*(?:[↑↓▲▼+-]\s*[\d,.]+%?)?\s*[\r\n]+\s*(?:{label_regex})\b",
+            rf"(?:{label_regex})\s*[\r\n:]+\s*([\d,.]+[KMB]?)",
+            rf"(?:{label_regex})\s+([\d,.]+[KMB]?)",
+        ]
+        for pat in patterns:
+            m = re.search(pat, txt, re.I)
+            if m:
+                val = parse_compact_number(m.group(1))
+                if val is not None:
+                    return val
+        return None
+
     try:
         page.goto(fb_url, wait_until="domcontentloaded", timeout=25000)
-        time.sleep(3)
+        time.sleep(5)
+        # Scroll slightly so the Page's embedded Insights card renders
+        page.mouse.wheel(0, 600)
+        time.sleep(2)
         text = page.inner_text("body")
         m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
         if m_foll:
             fb["followers"] = parse_compact_number(m_foll.group(1))
 
-        # Pull Views directly from Facebook Professional Dashboard Insights
+        # First check the Page's own Insights widget (e.g. "3,385 ↑ 1,293% / Views", "161 ↑ 519% / Engagement")
+        fb_views = extract_fb_card_metric(text, r"Views")
+        fb_int = extract_fb_card_metric(text, r"Engagement|(?:Content\s+)?Interactions|Post\s+engagements?")
+
+        # Fall back to Professional Dashboard only if the Page Insights widget didn't return positive numbers
         date_range = "THIS_YEAR" if full_audit else "LAST_7D"
-        page.goto(
-            f"https://www.facebook.com/professional_dashboard/profile_insights/views/?date_range={date_range}",
-            wait_until="domcontentloaded",
-            timeout=25000,
-        )
-        time.sleep(5)
-        views_text = page.inner_text("body")
-        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", views_text, re.I)
-        fb_views = parse_compact_number(m_views.group(1)) if m_views else None
+        views_text = ""
+        dash_text = ""
+        if not fb_views:
+            page.goto(
+                f"https://www.facebook.com/professional_dashboard/profile_insights/views/?date_range={date_range}",
+                wait_until="domcontentloaded",
+                timeout=25000,
+            )
+            time.sleep(5)
+            views_text = page.inner_text("body")
+            v = extract_fb_card_metric(views_text, r"Views")
+            if v:
+                fb_views = v
 
-        # Pull Interactions from Facebook Professional Dashboard overview (and interactions subpage)
-        def extract_fb_interactions(txt: str):
-            patterns = [
-                r"(?:Content\s+)?Interactions\s*[\n:]+\s*([\d,.]+[KMB]?)",
-                r"Post\s+engagements?\s*[\n:]+\s*([\d,.]+[KMB]?)",
-                r"Engagement\s*[\n:]+\s*([\d,.]+[KMB]?)",
-                r"([\d,.]+[KMB]?)\s*[\n]+\s*(?:Content\s+)?Interactions",
-                r"(?:Content\s+)?Interactions\s+([\d,.]+[KMB]?)",
-            ]
-            for pat in patterns:
-                m = re.search(pat, txt, re.I)
-                if m:
-                    val = parse_compact_number(m.group(1))
-                    if val is not None:
-                        return val
-            return None
+        if not fb_int:
+            page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
+            time.sleep(5)
+            dash_text = page.inner_text("body")
+            i = extract_fb_card_metric(dash_text, r"Engagement|(?:Content\s+)?Interactions|Post\s+engagements?")
+            if i:
+                fb_int = i
+            if not fb_views:
+                v = extract_fb_card_metric(dash_text, r"Views")
+                if v:
+                    fb_views = v
 
-        page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(5)
-        dash_text = page.inner_text("body")
-        fb_int = extract_fb_interactions(dash_text)
-        if fb_int is None:
-            for sub_url in (
-                f"https://www.facebook.com/professional_dashboard/profile_insights/interactions/?date_range={date_range}",
-                f"https://www.facebook.com/professional_dashboard/insights/content_interactions/?date_range={date_range}",
-            ):
-                page.goto(sub_url, wait_until="domcontentloaded", timeout=25000)
-                time.sleep(4)
-                sub_text = page.inner_text("body")
-                fb_int = extract_fb_interactions(sub_text)
-                if fb_int is not None:
-                    break
-        if fb_int is None:
-            hints = [ln.strip() for ln in dash_text.splitlines() if re.search(r"interact|engage", ln, re.I)][:4]
-            if hints:
-                print(f"  [debug] Facebook dashboard interaction lines: {hints}")
-        if fb_views is None:
-            m_dv = re.search(r"Views\s+([\d,.]+[KMB]?)", dash_text, re.I)
-            if m_dv:
-                fb_views = parse_compact_number(m_dv.group(1))
-
-        if ollama_model and (fb_views is None or fb_int is None):
-            res = extract_with_ollama(ollama_model, "Facebook Professional Dashboard", views_text + "\n" + dash_text, ollama_url)
-            if fb_views is None and res.get("lifetimeViews") is not None:
+        if ollama_model and (not fb_views or not fb_int):
+            res = extract_with_ollama(ollama_model, "Facebook Page Insights", text + "\n" + views_text + "\n" + dash_text, ollama_url)
+            if not fb_views and res.get("lifetimeViews"):
                 fb_views = int(res["lifetimeViews"])
-            if fb_int is None and res.get("totalLikes") is not None:
+            if not fb_int and res.get("totalLikes"):
                 fb_int = int(res["totalLikes"])
 
-        if fb_views is not None:
-            if full_audit or fb.get("lifetimeViews") is None:
+        if fb_views and fb_views > 0:
+            if full_audit or not fb.get("lifetimeViews"):
                 reconcile_metric(fb, "lifetimeViews", fb_views, full_audit, "Facebook")
             else:
                 prev_v = fb["lifetimeViews"]
                 fb["lifetimeViews"] = prev_v + fb_views
                 print(f"  [weekly +7d] Facebook views: {prev_v} + {fb_views} = {fb['lifetimeViews']}")
-        if fb_int is not None:
+        if fb_int and fb_int > 0:
             reconcile_metric(fb, "totalInteractions", fb_int, full_audit, "Facebook")
 
         print(f"  Facebook: {fb['followers']} followers | {fb['lifetimeViews']} views | {fb.get('totalInteractions')} interactions | {fb['contentCount']} posts")
