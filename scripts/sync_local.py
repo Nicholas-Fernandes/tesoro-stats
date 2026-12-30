@@ -521,61 +521,208 @@ def append_weekly_snapshots(data: dict, today: str):
     mhist.sort(key=lambda x: x.get("month", ""))
 
 
+def _parse_location_list(text: str, header_regex: str, limit: int = 6) -> list:
+    """Extract [{name, pct}] items following a section header like 'Top countries' or 'Top cities'."""
+    m = re.search(header_regex, text, re.I)
+    if not m:
+        return []
+    chunk = text[m.end(): m.end() + 900]
+    # Stop at the next major section header
+    stop = re.search(r"\n(?:Top\s+(?:countries|cities|locations)|Age\s*(?:range)?|Gender|Most\s+active|Followers|Views|Engagement|Interactions)\b", chunk, re.I)
+    if stop:
+        chunk = chunk[:stop.start()]
+    items = []
+    seen = set()
+    for match in re.finditer(r"([A-Za-z][A-Za-z .,'\-]{1,34}?)\s+([\d.]+)%", chunk):
+        name = re.sub(r"\s+", " ", match.group(1)).strip(" :-\u2022")
+        if not name or re.search(r"\b(?:women|female|men|male|other|all|total|followers|non-followers|age|gender|views|reach)\b", name, re.I):
+            continue
+        pct = round(float(match.group(2)), 1)
+        if 0 < pct <= 100 and name.lower() not in seen:
+            seen.add(name.lower())
+            items.append({"name": name, "pct": pct})
+            if len(items) >= limit:
+                break
+    return items
+
+
+def _parse_demographics_into(plat: dict, text: str) -> bool:
+    """Extract gender, age ranges, reach split, top countries & cities from Insights page text."""
+    changed = False
+
+    # 1. Gender split (handles both 'Women 64%' and '64%\nWomen'; \b avoids 'Men' matching 'Women')
+    m_f = re.search(r"\b(?:Women|Female)\b\s*[\r\n:]*\s*([\d.]+)%", text, re.I) or re.search(r"([\d.]+)%\s*[\r\n]+\s*\b(?:Women|Female)\b", text, re.I)
+    m_m = re.search(r"\b(?:Men|Male)\b\s*[\r\n:]*\s*([\d.]+)%", text, re.I) or re.search(r"([\d.]+)%\s*[\r\n]+\s*\b(?:Men|Male)\b", text, re.I)
+    if m_f and m_m:
+        f_val = round(float(m_f.group(1)))
+        m_val = round(float(m_m.group(1)))
+        if 0 <= f_val <= 100 and 0 <= m_val <= 100 and (f_val + m_val) > 0:
+            plat["gender"]["female"] = f_val
+            plat["gender"]["male"] = m_val
+            other = max(0, 100 - f_val - m_val)
+            plat["gender"]["other"] = other if other > 0 else 0
+            changed = True
+
+    # 2. Followers vs Non-followers reach split
+    m_nf = re.search(r"Non-followers\s*[\r\n:]*\s*([\d.]+)%", text, re.I) or re.search(r"([\d.]+)%\s*[\r\n]+\s*Non-followers\b", text, re.I)
+    m_fo = re.search(r"(?<!Non-)Followers\s*[\r\n:]*\s*([\d.]+)%", text, re.I) or re.search(r"([\d.]+)%\s*[\r\n]+\s*(?<!Non-)Followers\b", text, re.I)
+    if m_nf and m_fo:
+        fo_val = round(float(m_fo.group(1)))
+        nf_val = round(float(m_nf.group(1)))
+        if 0 <= fo_val <= 100 and 0 <= nf_val <= 100 and 90 <= (fo_val + nf_val) <= 105:
+            plat["reachSplit"]["followers"] = fo_val
+            plat["reachSplit"]["nonFollowers"] = nf_val
+            changed = True
+
+    # 3. Age ranges
+    age_map = {
+        "13–17": [r"13\s*[-–]\s*17"],
+        "18–24": [r"18\s*[-–]\s*24"],
+        "25–34": [r"25\s*[-–]\s*34"],
+        "35–44": [r"35\s*[-–]\s*44"],
+        "45–54": [r"45\s*[-–]\s*54"],
+        "55+": [r"55\s*[-–]\s*64", r"65\s*\+", r"55\s*\+"],
+    }
+    found_ages = {}
+    for bucket, pats in age_map.items():
+        bucket_sum = 0.0
+        bucket_hit = False
+        for p in pats:
+            ma = re.search(rf"(?:{p})\s*[\r\n:]*\s*([\d.]+)%", text, re.I)
+            if ma:
+                bucket_sum += float(ma.group(1))
+                bucket_hit = True
+        if bucket_hit:
+            found_ages[bucket] = round(bucket_sum, 1)
+    if len(found_ages) >= 2:
+        for row in plat.get("ageRanges", []):
+            if row["range"] in found_ages:
+                row["pct"] = found_ages[row["range"]]
+        changed = True
+
+    # 4. Top countries & Top cities
+    countries = _parse_location_list(text, r"(?:Top\s+countries|Countries|Top\s+locations)\b")
+    if countries:
+        plat["topCountries"] = countries
+        changed = True
+    cities = _parse_location_list(text, r"(?:Top\s+cities|Cities|Top\s+towns/cities)\b")
+    if cities:
+        plat["topCities"] = cities
+        changed = True
+
+    if changed:
+        plat["synced"] = True
+    return changed
+
+
+def _ollama_fill_insights(plat: dict, plat_label: str, text: str, ollama_model: str, ollama_url: str) -> bool:
+    if not ollama_model or not text.strip():
+        return False
+    prompt = (
+        f"Extract {plat_label} audience demographics from this Creator Insights page text. "
+        "Return ONLY valid JSON with keys: female (number or null), male (number or null), "
+        "followersPct (number or null), nonFollowersPct (number or null), "
+        "topCountries (array of {name, pct}), topCities (array of {name, pct}).\n\n"
+        f"{text[:5000]}"
+    )
+    try:
+        payload = json.dumps({
+            "model": ollama_model,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"{ollama_url.rstrip('/')}/api/generate",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            parsed = json.loads(json.loads(resp.read().decode("utf-8")).get("response", "{}"))
+        changed = False
+        if parsed.get("female") is not None and parsed.get("male") is not None:
+            plat["gender"]["female"] = round(float(parsed["female"]))
+            plat["gender"]["male"] = round(float(parsed["male"]))
+            changed = True
+        if parsed.get("followersPct") is not None and parsed.get("nonFollowersPct") is not None:
+            plat["reachSplit"]["followers"] = round(float(parsed["followersPct"]))
+            plat["reachSplit"]["nonFollowers"] = round(float(parsed["nonFollowersPct"]))
+            changed = True
+        if parsed.get("topCountries"):
+            plat["topCountries"] = parsed["topCountries"][:6]
+            changed = True
+        if parsed.get("topCities"):
+            plat["topCities"] = parsed["topCities"][:6]
+            changed = True
+        if changed:
+            plat["synced"] = True
+        return changed
+    except Exception:
+        return False
+
+
 def sync_audience_insights(page, ollama_model: str, ollama_url: str, today: str):
     if not INSIGHTS_PATH.exists():
         return
+    print("Syncing Audience Insights (insights.json)...")
     try:
         insights = json.loads(INSIGHTS_PATH.read_text(encoding="utf-8"))
-        page.goto("https://business.facebook.com/latest/insights/people", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
-        text = page.inner_text("body")
-        if "Log in" in text[:400]:
-            print("  [insights] Meta Business Suite login required — skipping audience demographics.")
-            return
+        any_updated = False
 
-        ig = insights["platforms"]["instagram"]
-        m_w = re.search(r"(?:Women|Female)\s*([\d.]+)%", text, re.I)
-        m_m = re.search(r"(?:Men|Male)\s*([\d.]+)%", text, re.I)
-        if m_w and m_m:
-            ig["gender"]["female"] = round(float(m_w.group(1)))
-            ig["gender"]["male"] = round(float(m_m.group(1)))
-            ig["synced"] = True
+        sources = {
+            "instagram": [
+                "https://www.instagram.com/accounts/insights/?timeframe=90",
+                "https://www.instagram.com/accounts/insights/followers/?timeframe=90",
+                "https://business.facebook.com/latest/insights/people",
+            ],
+            "tiktok": [
+                "https://www.tiktok.com/tiktokstudio/analytics/followers",
+                "https://www.tiktok.com/tiktokstudio/analytics/viewers",
+            ],
+            "facebook": [
+                "https://www.facebook.com/professional_dashboard/insights/audience/",
+                "https://www.facebook.com/professional_dashboard/profile_insights/audience/",
+                "https://business.facebook.com/latest/insights/people",
+            ],
+        }
 
-        if ollama_model and not ig.get("synced"):
-            prompt = (
-                "Extract Instagram audience demographics from this Meta Business Suite text. "
-                "Return ONLY valid JSON with keys: female (number or null), male (number or null), "
-                "topCountries (array of {name, pct}), topCities (array of {name, pct}).\n\n"
-                f"{text[:5000]}"
-            )
-            payload = json.dumps({
-                "model": ollama_model,
-                "prompt": prompt,
-                "stream": False,
-                "format": "json",
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                f"{ollama_url.rstrip('/')}/api/generate",
-                data=payload,
-                headers={"Content-Type": "application/json"},
-            )
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                parsed = json.loads(json.loads(resp.read().decode("utf-8")).get("response", "{}"))
-                if parsed.get("female") is not None:
-                    ig["gender"]["female"] = parsed["female"]
-                    ig["gender"]["male"] = parsed.get("male")
-                    ig["synced"] = True
-                if parsed.get("topCountries"):
-                    ig["topCountries"] = parsed["topCountries"][:6]
-                    ig["synced"] = True
-                if parsed.get("topCities"):
-                    ig["topCities"] = parsed["topCities"][:6]
-                    ig["synced"] = True
+        for key, urls in sources.items():
+            plat = insights["platforms"].get(key)
+            if not plat:
+                continue
+            combined_text = []
+            plat_updated = False
+            for url in urls:
+                try:
+                    page.goto(url, wait_until="domcontentloaded", timeout=25000)
+                    time.sleep(4)
+                    page.mouse.wheel(0, 700)
+                    time.sleep(1.5)
+                    txt = page.inner_text("body")
+                    if "Log in" in txt[:300] and "insights" not in txt[:300].lower():
+                        continue
+                    combined_text.append(txt)
+                    if _parse_demographics_into(plat, txt):
+                        plat_updated = True
+                except Exception:
+                    continue
+            if not plat_updated and ollama_model and combined_text:
+                if _ollama_fill_insights(plat, plat["name"], "\n".join(combined_text), ollama_model, ollama_url):
+                    plat_updated = True
+            if plat_updated:
+                any_updated = True
+                print(
+                    f"  [insights] {plat['name']}: gender={plat['gender']['female']}%F/{plat['gender']['male']}%M"
+                    f" | countries={len(plat['topCountries'])} | cities={len(plat['topCities'])}"
+                    f" | reach={plat['reachSplit']['followers']}%/{plat['reachSplit']['nonFollowers']}%"
+                )
+            else:
+                print(f"  [insights] {plat['name']}: no audience demographics found on Insights pages")
 
-        if ig.get("synced"):
+        if any_updated:
             insights["lastUpdated"] = today
             INSIGHTS_PATH.write_text(json.dumps(insights, indent=2) + "\n", encoding="utf-8")
-            print(f"  [insights] Updated {INSIGHTS_PATH}")
+            print(f"  [insights] Saved {INSIGHTS_PATH}")
     except Exception as exc:
         print(f"  [insights] Audience demographics skipped: {exc}")
 
