@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tesoro · Audience Insights (Private)</title>
+  <link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #c47d2b;
+      --accent-soft: rgba(196, 125, 43, 0.12);
+      --bg: #f6f3ee;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(196, 125, 43, 0.10), transparent 44%), radial-gradient(circle at 90% 8%, rgba(28, 25, 23, 0.05), transparent 36%);
+      --surface: #ffffff;
+      --surface-alt: #faf8f5;
+      --surface-glass: rgba(255, 255, 255, 0.8);
+      --border: rgba(28, 25, 23, 0.09);
+      --border-strong: rgba(28, 25, 23, 0.15);
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --track: rgba(28, 25, 23, 0.08);
+      --female: #d9468f;
+      --male: #2563eb;
+      --other: #a8a29e;
+      --green: #15803d;
+      --red: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 10px 30px rgba(28, 25, 23, 0.07);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #11100f;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(224, 164, 88, 0.12), transparent 42%);
+      --surface: #1b1917;
+      --surface-alt: #24211e;
+      --surface-glass: rgba(27, 25, 23, 0.82);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f5f3ef;
+      --text-muted: #a8a29e;
+      --track: rgba(255, 255, 255, 0.09);
+      --green: #4ade80;
+      --red: #f87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 20px rgba(0, 0, 0, 0.22);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .brand-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .private-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { filter: brightness(0.93); }
+
+    .btn-dark {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .icon-btn { width: 34px; height: 34px; padding: 0; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 20px 56px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 36px;
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    .page-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--accent); color: #fff; }
+
+    .banner-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .banner-note.sample-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 .panel { margin-bottom: 0; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.15px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Gender Donut */
+    .gender-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .donut-big {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .donut-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .gender-legend {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Bars */
+    .bar-row { margin-bottom: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+
+    .core-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    /* Split Bar (Followers vs Non-Followers) */
+    .split-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--track);
+      margin: 12px 0;
+    }
+
+    .split-seg { height: 100%; transition: width 0.35s ease; }
+
+    .split-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    /* Heatmap */
+    .best-windows {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .win-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+
+    .heatmap-wrap { overflow-x: auto; }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: 56px repeat(7, minmax(46px, 1fr));
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .hm-head {
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .hm-slot {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .hm-cell {
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 26px 16px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 16, 15, 0.6);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .modal-head, .modal-foot {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-foot { border-bottom: none; border-top: 1px solid var(--border); }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+    }
+
+    .form-section h3 { font-size: 13.5px; margin-bottom: 10px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .field textarea { min-height: 70px; resize: vertical; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-avatar" src="assets/avatar.jpg" alt="Tesoro" />
+        <span class="brand-name">Tesoro</span>
+        <span class="private-badge">Audience Insights</span>
+      </a>
+      <div class="actions">
+        <a class="btn btn-outline" href="index.html">← Public Stats</a>
+        <button class="btn btn-outline icon-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">☾</button>
+        <button class="btn btn-dark" onclick="openEdit()">Edit Insights</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Audience &amp; Posting Insights</h1>
+        <p class="page-sub" id="updated-sub">Unlisted creator view · Geography, Gender, Age &amp; Best Times to Post</p>
+      </div>
+    </div>
+
+    <div class="tabs" id="plat-tabs"></div>
+    <div id="status-banner"></div>
+    <div id="insights-content"></div>
+  </main>
+
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="font-size:17px;" id="modal-title">Edit Audience Insights</h2>
+        <button class="btn btn-outline" onclick="closeEdit()">Close</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="downloadJson()">Download insights.json</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="saveLocal()">Save in Browser</button>
+          <button class="btn btn-primary" onclick="publishGitHub()" id="gh-btn">Save &amp; Publish Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLATFORMS = ["instagram", "youtube", "tiktok", "facebook"];
+    const PLAT_LABELS = { all: "All Platforms", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook" };
+    const STORAGE_KEY = "tesoro_insights_override_v1";
+    const THEME_KEY = "tesoro_theme_v1";
+    const GH_TOKEN_KEY = "tesoro_gh_token_v1";
+    const GH_REPO = "Nicholas-Fernandes/tesoro-stats";
+
+    const SAMPLE_DATA = {
+      name: "Instagram (Sample Preview)",
+      gender: { female: 64, male: 34, other: 2 },
+      ageRanges: [
+        { range: "13–17", pct: 6 },
+        { range: "18–24", pct: 26 },
+        { range: "25–34", pct: 39 },
+        { range: "35–44", pct: 18 },
+        { range: "45–54", pct: 7 },
+        { range: "55+", pct: 4 }
+      ],
+      topCountries: [
+        { name: "United Arab Emirates", pct: 41 },
+        { name: "United States", pct: 24 },
+        { name: "Canada", pct: 14 },
+        { name: "United Kingdom", pct: 8 },
+        { name: "India", pct: 6 }
+      ],
+      topCities: [
+        { name: "Dubai", pct: 34 },
+        { name: "Abu Dhabi", pct: 7 },
+        { name: "Toronto", pct: 6 },
+        { name: "New York", pct: 5 },
+        { name: "London", pct: 4 }
+      ],
+      reachSplit: { followers: 28, nonFollowers: 72 },
+      bestTimes: {
+        topWindows: ["Thu · 6 PM – 9 PM GST", "Sat · 12 PM – 3 PM GST", "Sun · 6 PM – 9 PM GST"],
+        days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        slots: ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        heatmap: [
+          [18, 22, 20, 24, 19, 28, 25],
+          [35, 38, 40, 42, 36, 54, 48],
+          [58, 60, 62, 65, 68, 86, 80],
+          [52, 54, 58, 62, 72, 78, 74],
+          [76, 80, 82, 95, 88, 90, 92],
+          [68, 72, 74, 88, 84, 82, 86]
+        ]
+      }
+    };
+
+    let data = {
+      lastUpdated: "2026-12-30",
+      timezone: "GST (Dubai, UTC+4)",
+      platforms: {}
+    };
+    let activePlat = "instagram";
+    let showSample = false;
+
+    function applyTheme(mode) {
+      document.documentElement.setAttribute("data-theme", mode);
+      const b = document.getElementById("theme-btn");
+      if (b) b.textContent = mode === "dark" ? "☀" : "☾";
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const next = cur === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
+    function getActiveRecord() {
+      if (showSample) return SAMPLE_DATA;
+      if (activePlat !== "all") return data.platforms[activePlat] || {};
+      // Average across platforms that have data
+      const withGender = PLATFORMS.map(k => data.platforms[k]).filter(p => p && p.gender && (p.gender.female !== null || p.gender.male !== null));
+      if (!withGender.length) return data.platforms.instagram || {};
+      const avg = (fn) => Math.round(withGender.reduce((a, p) => a + (fn(p) || 0), 0) / withGender.length);
+      return {
+        ...withGender[0],
+        gender: {
+          female: avg(p => p.gender.female),
+          male: avg(p => p.gender.male),
+          other: avg(p => p.gender.other)
+        }
+      };
+    }
+
+    function hasAnyData(rec) {
+      if (!rec) return false;
+      const g = rec.gender || {};
+      return g.female !== null && g.female !== undefined
+        || (rec.topCountries && rec.topCountries.length > 0)
+        || (rec.bestTimes && rec.bestTimes.topWindows && rec.bestTimes.topWindows.length > 0);
+    }
+
+    function renderGender(rec) {
+      const g = rec.gender || {};
+      if (g.female === null || g.female === undefined) {
+        return `<div class="empty-box">No gender split entered yet. Tap <strong>Edit Insights</strong> to enter Female % / Male % from Instagram Insights or YouTube Studio.</div>`;
+      }
+      const f = Number(g.female) || 0;
+      const m = Number(g.male) || 0;
+      const o = Math.max(0, Number(g.other ?? (100 - f - m)) || 0);
+      const r = 56, c = 2 * Math.PI * r;
+      const fLen = (f / 100) * c;
+      const mLen = (m / 100) * c;
+      const oLen = (o / 100) * c;
+      const topLbl = f >= m ? "Women" : "Men";
+      const topVal = Math.max(f, m);
+
+      return `
+        <div class="gender-wrap">
+          <div class="donut-box">
+            <svg width="148" height="148" viewBox="0 0 148 148">
+              <circle cx="74" cy="74" r="${r}" fill="none" stroke="var(--track)" stroke-width="18" />
+              <circle cx="74" cy="74" r="${r}" fill="none" stroke="var(--female)" stroke-width="18"
+                stroke-dasharray="${fLen} ${c}" transform="rotate(-90 74 74)" />
+              <circle cx="74" cy="74" r="${r}" fill="none" stroke="var(--male)" stroke-width="18"
+                stroke-dasharray="${mLen} ${c}" stroke-dashoffset="${-fLen}" transform="rotate(-90 74 74)" />
+              ${o > 0 ? `<circle cx="74" cy="74" r="${r}" fill="none" stroke="var(--other)" stroke-width="18"
+                stroke-dasharray="${oLen} ${c}" stroke-dashoffset="${-(fLen + mLen)}" transform="rotate(-90 74 74)" />` : ""}
+            </svg>
+            <div class="donut-center">
+              <div class="donut-big">${topVal}%</div>
+              <div class="donut-lbl">${topLbl}</div>
+            </div>
+          </div>
+          <div class="gender-legend">
+            <div class="bar-row">
+              <div class="bar-top"><span><span class="dot" style="background:var(--female)"></span>Girls / Women</span><span>${f}%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${f}%;background:var(--female)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span><span class="dot" style="background:var(--male)"></span>Boys / Men</span><span>${m}%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${m}%;background:var(--male)"></div></div>
+            </div>
+            ${o > 0 ? `
+              <div class="bar-row">
+                <div class="bar-top"><span><span class="dot" style="background:var(--other)"></span>Other / Unspecified</span><span>${o}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${o}%;background:var(--other)"></div></div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAge(rec) {
+      const ages = (rec.ageRanges || []).filter(a => a.pct !== null && a.pct !== undefined);
+      if (!ages.length) {
+        return `<div class="empty-box">No age breakdown entered yet. Tap <strong>Edit Insights</strong> to add age brackets.</div>`;
+      }
+      const maxPct = Math.max(...ages.map(a => Number(a.pct) || 0), 1);
+      return ages.map(a => {
+        const pct = Number(a.pct) || 0;
+        const isCore = pct === maxPct && pct > 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-top">
+              <span>${a.range}${isCore ? `<span class="core-tag">Core Audience</span>` : ""}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((pct / maxPct) * 100)}%;background:${isCore ? "var(--accent)" : "#a8a29e"}"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGeoList(items, emptyText) {
+      if (!items || !items.length) return `<div class="empty-box">${emptyText}</div>`;
+      const maxPct = Math.max(...items.map(x => Number(x.pct) || 0), 1);
+      return items.map((x, idx) => `
+        <div class="bar-row">
+          <div class="bar-top">
+            <span><strong>#${idx + 1}</strong> ${x.name}</span>
+            <span>${x.pct}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((Number(x.pct) / maxPct) * 100)}%;background:${idx === 0 ? "var(--accent)" : "#c49a6c"}"></div></div>
+        </div>
+      `).join("");
+    }
+
+    function renderReachSplit(rec) {
+      const rs = rec.reachSplit || {};
+      if (rs.followers === null || rs.followers === undefined) {
+        return `<div class="empty-box">Add Followers % vs Non-Followers % reach from Instagram Insights to see how much discovery Tesoro gets.</div>`;
+      }
+      const fol = Number(rs.followers) || 0;
+      const non = Number(rs.nonFollowers ?? (100 - fol)) || 0;
+      return `
+        <div class="split-bar">
+          <div class="split-seg" style="width:${fol}%;background:#2563eb;"></div>
+          <div class="split-seg" style="width:${non}%;background:var(--accent);"></div>
+        </div>
+        <div class="split-meta">
+          <span><span class="dot" style="background:#2563eb"></span>Followers: ${fol}%</span>
+          <span><span class="dot" style="background:var(--accent)"></span>Non-Followers (Discovery): ${non}%</span>
+        </div>
+      `;
+    }
+
+    function renderBestTimes(rec) {
+      const bt = rec.bestTimes || {};
+      const wins = bt.topWindows || [];
+      const hm = bt.heatmap || [];
+      if (!wins.length && !hm.length) {
+        return `<div class="empty-box">No posting time data yet. Check <strong>Instagram Insights → Total Followers → Most Active Times</strong> and tap <strong>Edit Insights</strong> to save Tesoro's best days &amp; hours.</div>`;
+      }
+      const days = bt.days || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const slots = bt.slots || ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
+      const winHtml = wins.length ? `
+        <div class="best-windows">
+          ${wins.map((w, i) => `<span class="win-pill">#${i + 1} Best: ${w}</span>`).join("")}
+        </div>
+      ` : "";
+      const hmHtml = hm.length ? `
+        <div class="heatmap-wrap">
+          <div class="heatmap">
+            <div></div>
+            ${days.map(d => `<div class="hm-head">${d}</div>`).join("")}
+            ${slots.map((slot, si) => `
+              <div class="hm-slot">${slot}</div>
+              ${days.map((_, di) => {
+                const v = (hm[si] && hm[si][di]) || 0;
+                const alpha = (0.08 + (v / 100) * 0.85).toFixed(2);
+                const textCol = v >= 65 ? "#fff" : "var(--text)";
+                return `<div class="hm-cell" style="background:rgba(196,125,43,${alpha});color:${textCol}" title="${days[di]} ${slot}: ${v}% activity">${v}</div>`;
+              }).join("")}
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+      return winHtml + hmHtml;
+    }
+
+    function render() {
+      document.getElementById("updated-sub").textContent =
+        `Unlisted creator view · Timezone: ${data.timezone || "GST (Dubai, UTC+4)"} · Updated ${data.lastUpdated || "—"}`;
+
+      const tabsEl = document.getElementById("plat-tabs");
+      tabsEl.innerHTML = ["instagram", "youtube", "tiktok", "facebook", "all"].map(k => `
+        <button class="tab ${activePlat === k ? "active" : ""}" onclick="selectPlat('${k}')">${PLAT_LABELS[k]}</button>
+      `).join("");
+
+      const rec = getActiveRecord();
+      const empty = !hasAnyData(rec);
+      const bannerEl = document.getElementById("status-banner");
+      if (showSample) {
+        bannerEl.innerHTML = `
+          <div class="banner-note sample-active">
+            <span><strong>Sample Preview Mode</strong> — showing example audience data so you can preview the layout.</span>
+            <button class="btn btn-outline" onclick="toggleSample(false)">Exit Sample Preview</button>
+          </div>
+        `;
+      } else if (empty) {
+        bannerEl.innerHTML = `
+          <div class="banner-note">
+            <span>No ${PLAT_LABELS[activePlat]} audience insights saved yet. Open Instagram Insights / YouTube Studio on your phone and tap <strong>Edit Insights</strong>, or preview the layout first.</span>
+            <button class="btn btn-outline" onclick="toggleSample(true)">Preview Sample Layout</button>
+          </div>
+        `;
+      } else {
+        bannerEl.innerHTML = "";
+      }
+
+      document.getElementById("insights-content").innerHTML = `
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Gender Split (Boys vs Girls)</h2>
+              <span class="panel-sub">${PLAT_LABELS[activePlat]}</span>
+            </div>
+            ${renderGender(rec)}
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Age Breakdown</h2>
+              <span class="panel-sub">Audience age groups</span>
+            </div>
+            ${renderAge(rec)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Top Countries</h2>
+              <span class="panel-sub">Where Tesoro's audience lives</span>
+            </div>
+            ${renderGeoList(rec.topCountries, "No countries added yet. Tap <strong>Edit Insights</strong> to add Top Countries (e.g. UAE: 45, USA: 25).")}
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Top Cities</h2>
+              <span class="panel-sub">Highest-reach cities</span>
+            </div>
+            ${renderGeoList(rec.topCities, "No cities added yet. Tap <strong>Edit Insights</strong> to add Top Cities (e.g. Dubai: 38, Abu Dhabi: 8).")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Best Days &amp; Times to Post</h2>
+            <span class="panel-sub">${data.timezone || "GST (Dubai, UTC+4)"} · Darker = more followers online</span>
+          </div>
+          ${renderBestTimes(rec)}
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Followers vs Non-Followers Reach</h2>
+            <span class="panel-sub">How much reach comes from new discovery</span>
+          </div>
+          ${renderReachSplit(rec)}
+        </div>
+      `;
+    }
+
+    function selectPlat(k) { activePlat = k; render(); }
+    function toggleSample(v) { showSample = !!v; render(); }
+
+    function parseLines(str) {
+      return (str || "").split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split(":");
+        const name = (parts[0] || "").trim();
+        const pct = Number((parts[1] || "0").replace("%", "").trim());
+        return { name, pct: Number.isNaN(pct) ? 0 : pct };
+      }).filter(x => x.name);
+    }
+
+    function openEdit() {
+      const targetKey = activePlat === "all" ? "instagram" : activePlat;
+      const p = data.platforms[targetKey] || { gender: {}, ageRanges: [], topCountries: [], topCities: [], reachSplit: {}, bestTimes: {} };
+      const savedToken = (() => { try { return localStorage.getItem(GH_TOKEN_KEY) || ""; } catch (e) { return ""; } })();
+      document.getElementById("modal-title").textContent = `Edit ${PLAT_LABELS[targetKey]} Audience Insights`;
+      const countriesTxt = (p.topCountries || []).map(x => `${x.name}: ${x.pct}`).join("\n");
+      const citiesTxt = (p.topCities || []).map(x => `${x.name}: ${x.pct}`).join("\n");
+      const winsTxt = (p.bestTimes?.topWindows || []).join("\n");
+      const ageMap = Object.fromEntries((p.ageRanges || []).map(a => [a.range, a.pct ?? ""]));
+
+      document.getElementById("modal-body").innerHTML = `
+        <input type="hidden" id="edit-plat-key" value="${targetKey}" />
+        <div class="form-section">
+          <h3>Gender Split (%)</h3>
+          <div class="form-grid">
+            <div class="field"><label>Girls / Women %</label><input type="number" id="f-female" min="0" max="100" value="${p.gender?.female ?? ""}" placeholder="e.g. 64" /></div>
+            <div class="field"><label>Boys / Men %</label><input type="number" id="f-male" min="0" max="100" value="${p.gender?.male ?? ""}" placeholder="e.g. 34" /></div>
+            <div class="field"><label>Other %</label><input type="number" id="f-other" min="0" max="100" value="${p.gender?.other ?? ""}" placeholder="0" /></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Age Breakdown (%)</h3>
+          <div class="form-grid">
+            ${["13–17", "18–24", "25–34", "35–44", "45–54", "55+"].map((rng, i) => `
+              <div class="field"><label>${rng}</label><input type="number" class="f-age" data-range="${rng}" min="0" max="100" value="${ageMap[rng] ?? ""}" placeholder="%" /></div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Geography (one per line: Name: %)</h3>
+          <div class="form-grid">
+            <div class="field"><label>Top Countries</label><textarea id="f-countries" placeholder="United Arab Emirates: 41&#10;United States: 24&#10;Canada: 14">${countriesTxt}</textarea></div>
+            <div class="field"><label>Top Cities</label><textarea id="f-cities" placeholder="Dubai: 34&#10;Abu Dhabi: 7&#10;Toronto: 6">${citiesTxt}</textarea></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Best Posting Windows &amp; Discovery Reach</h3>
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;"><label>Top Posting Windows (one per line)</label><textarea id="f-windows" placeholder="Thu · 6 PM – 9 PM GST&#10;Sat · 12 PM – 3 PM GST&#10;Sun · 6 PM – 9 PM GST">${winsTxt}</textarea></div>
+            <div class="field"><label>Followers Reach %</label><input type="number" id="f-fol-reach" min="0" max="100" value="${p.reachSplit?.followers ?? ""}" placeholder="e.g. 28" /></div>
+            <div class="field"><label>Non-Followers Reach %</label><input type="number" id="f-non-reach" min="0" max="100" value="${p.reachSplit?.nonFollowers ?? ""}" placeholder="e.g. 72" /></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Publish Live to GitHub (Optional)</h3>
+          <div class="field">
+            <label>GitHub Token (stored only in this browser)</label>
+            <input type="password" id="gh-token" value="${savedToken}" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+          <div id="gh-status" style="font-size:12px;font-weight:600;margin-top:6px;"></div>
+        </div>
+      `;
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    function closeEdit() { document.getElementById("edit-modal").classList.remove("open"); }
+
+    function collectForm() {
+      const key = document.getElementById("edit-plat-key").value;
+      const numOrNull = (id) => {
+        const v = document.getElementById(id).value.trim();
+        return v === "" ? null : Number(v);
+      };
+      const p = data.platforms[key];
+      p.synced = true;
+      p.gender = { female: numOrNull("f-female"), male: numOrNull("f-male"), other: numOrNull("f-other") };
+      p.ageRanges = Array.from(document.querySelectorAll(".f-age")).map(el => ({
+        range: el.getAttribute("data-range"),
+        pct: el.value.trim() === "" ? null : Number(el.value.trim())
+      }));
+      p.topCountries = parseLines(document.getElementById("f-countries").value);
+      p.topCities = parseLines(document.getElementById("f-cities").value);
+      p.reachSplit = { followers: numOrNull("f-fol-reach"), nonFollowers: numOrNull("f-non-reach") };
+      p.bestTimes = p.bestTimes || {};
+      p.bestTimes.topWindows = document.getElementById("f-windows").value.split("\n").map(s => s.trim()).filter(Boolean);
+      data.lastUpdated = new Date().toISOString().slice(0, 10);
+      showSample = false;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function saveLocal() {
+      collectForm();
+      closeEdit();
+      render();
+    }
+
+    function downloadJson() {
+      collectForm();
+      const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "insights.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    async function publishGitHub() {
+      const token = (document.getElementById("gh-token")?.value || "").trim();
+      const status = document.getElementById("gh-status");
+      const btn = document.getElementById("gh-btn");
+      if (!token) {
+        status.style.color = "var(--red)";
+        status.textContent = "Paste a GitHub token with Contents: Read & Write permission first.";
+        return;
+      }
+      try { localStorage.setItem(GH_TOKEN_KEY, token); } catch (e) {}
+      collectForm();
+      render();
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      status.style.color = "var(--text-muted)";
+      status.textContent = "Pushing insights.json to GitHub...";
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/insights.json`;
+        const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
+        let sha = undefined;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) sha = (await getRes.json()).sha;
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2) + "\n")));
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({ message: `Update insights.json (${data.lastUpdated})`, content: b64, ...(sha ? { sha } : {}) })
+        });
+        if (!putRes.ok) throw new Error(`GitHub write failed (${putRes.status})`);
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        status.style.color = "var(--green)";
+        status.textContent = "Published! Live in ~30 seconds.";
+        setTimeout(() => closeEdit(), 1000);
+      } catch (err) {
+        status.style.color = "var(--red)";
+        status.textContent = `Could not publish: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Publish Live";
+      }
+    }
+
+    document.getElementById("edit-modal").addEventListener("click", (e) => {
+      if (e.target.id === "edit-modal") closeEdit();
+    });
+
+    async function init() {
+      try {
+        const t = localStorage.getItem(THEME_KEY);
+        if (t) applyTheme(t);
+      } catch (e) {}
+      try {
+        const res = await fetch("insights.json", { cache: "no-store" });
+        if (res.ok) data = await res.json();
+      } catch (e) {}
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) data = JSON.parse(saved);
+      } catch (e) {}
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>

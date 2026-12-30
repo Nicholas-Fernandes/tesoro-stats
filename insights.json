@@ -1,0 +1,98 @@
+{
+  "lastUpdated": "2026-12-30",
+  "timezone": "GST (Dubai, UTC+4)",
+  "platforms": {
+    "instagram": {
+      "name": "Instagram",
+      "handle": "@tesoro.poodle",
+      "synced": false,
+      "gender": { "female": null, "male": null, "other": null },
+      "ageRanges": [
+        { "range": "13–17", "pct": null },
+        { "range": "18–24", "pct": null },
+        { "range": "25–34", "pct": null },
+        { "range": "35–44", "pct": null },
+        { "range": "45–54", "pct": null },
+        { "range": "55+", "pct": null }
+      ],
+      "topCountries": [],
+      "topCities": [],
+      "reachSplit": { "followers": null, "nonFollowers": null },
+      "bestTimes": {
+        "topWindows": [],
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "heatmap": []
+      }
+    },
+    "youtube": {
+      "name": "YouTube",
+      "handle": "@Tesoro.poodle",
+      "synced": false,
+      "gender": { "female": null, "male": null, "other": null },
+      "ageRanges": [
+        { "range": "13–17", "pct": null },
+        { "range": "18–24", "pct": null },
+        { "range": "25–34", "pct": null },
+        { "range": "35–44", "pct": null },
+        { "range": "45–54", "pct": null },
+        { "range": "55+", "pct": null }
+      ],
+      "topCountries": [],
+      "topCities": [],
+      "reachSplit": { "followers": null, "nonFollowers": null },
+      "bestTimes": {
+        "topWindows": [],
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "heatmap": []
+      }
+    },
+    "tiktok": {
+      "name": "TikTok",
+      "handle": "@tesoro.poodle",
+      "synced": false,
+      "gender": { "female": null, "male": null, "other": null },
+      "ageRanges": [
+        { "range": "13–17", "pct": null },
+        { "range": "18–24", "pct": null },
+        { "range": "25–34", "pct": null },
+        { "range": "35–44", "pct": null },
+        { "range": "45–54", "pct": null },
+        { "range": "55+", "pct": null }
+      ],
+      "topCountries": [],
+      "topCities": [],
+      "reachSplit": { "followers": null, "nonFollowers": null },
+      "bestTimes": {
+        "topWindows": [],
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "heatmap": []
+      }
+    },
+    "facebook": {
+      "name": "Facebook",
+      "handle": "tesoro.poodle",
+      "synced": false,
+      "gender": { "female": null, "male": null, "other": null },
+      "ageRanges": [
+        { "range": "13–17", "pct": null },
+        { "range": "18–24", "pct": null },
+        { "range": "25–34", "pct": null },
+        { "range": "35–44", "pct": null },
+        { "range": "45–54", "pct": null },
+        { "range": "55+", "pct": null }
+      ],
+      "topCountries": [],
+      "topCities": [],
+      "reachSplit": { "followers": null, "nonFollowers": null },
+      "bestTimes": {
+        "topWindows": [],
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "heatmap": []
+      }
+    }
+  }
+}

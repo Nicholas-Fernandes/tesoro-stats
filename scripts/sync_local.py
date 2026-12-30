@@ -25,6 +25,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATS_PATH = ROOT / "stats.json"
+INSIGHTS_PATH = ROOT / "insights.json"
 PROFILE_DIR = pathlib.Path.home() / ".tesoro-stats-browser"
 ORIGINATION_DATE = "2026-10-05"
 
@@ -433,15 +434,77 @@ def append_weekly_snapshots(data: dict, today: str):
     mhist.sort(key=lambda x: x.get("month", ""))
 
 
+def sync_audience_insights(page, ollama_model: str, ollama_url: str, today: str):
+    if not INSIGHTS_PATH.exists():
+        return
+    try:
+        insights = json.loads(INSIGHTS_PATH.read_text(encoding="utf-8"))
+        page.goto("https://business.facebook.com/latest/insights/people", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        text = page.inner_text("body")
+        if "Log in" in text[:400]:
+            print("  [insights] Meta Business Suite login required — skipping audience demographics.")
+            return
+
+        ig = insights["platforms"]["instagram"]
+        m_w = re.search(r"(?:Women|Female)\s*([\d.]+)%", text, re.I)
+        m_m = re.search(r"(?:Men|Male)\s*([\d.]+)%", text, re.I)
+        if m_w and m_m:
+            ig["gender"]["female"] = round(float(m_w.group(1)))
+            ig["gender"]["male"] = round(float(m_m.group(1)))
+            ig["synced"] = True
+
+        if ollama_model and not ig.get("synced"):
+            prompt = (
+                "Extract Instagram audience demographics from this Meta Business Suite text. "
+                "Return ONLY valid JSON with keys: female (number or null), male (number or null), "
+                "topCountries (array of {name, pct}), topCities (array of {name, pct}).\n\n"
+                f"{text[:5000]}"
+            )
+            payload = json.dumps({
+                "model": ollama_model,
+                "prompt": prompt,
+                "stream": False,
+                "format": "json",
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                f"{ollama_url.rstrip('/')}/api/generate",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                parsed = json.loads(json.loads(resp.read().decode("utf-8")).get("response", "{}"))
+                if parsed.get("female") is not None:
+                    ig["gender"]["female"] = parsed["female"]
+                    ig["gender"]["male"] = parsed.get("male")
+                    ig["synced"] = True
+                if parsed.get("topCountries"):
+                    ig["topCountries"] = parsed["topCountries"][:6]
+                    ig["synced"] = True
+                if parsed.get("topCities"):
+                    ig["topCities"] = parsed["topCities"][:6]
+                    ig["synced"] = True
+
+        if ig.get("synced"):
+            insights["lastUpdated"] = today
+            INSIGHTS_PATH.write_text(json.dumps(insights, indent=2) + "\n", encoding="utf-8")
+            print(f"  [insights] Updated {INSIGHTS_PATH}")
+    except Exception as exc:
+        print(f"  [insights] Audience demographics skipped: {exc}")
+
+
 def git_push_stats(today: str):
-    subprocess.run(["git", "add", "stats.json"], cwd=ROOT, check=True)
+    files = ["stats.json"]
+    if INSIGHTS_PATH.exists():
+        files.append("insights.json")
+    subprocess.run(["git", "add", *files], cwd=ROOT, check=True)
     diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
     if diff.returncode != 0:
         subprocess.run(["git", "commit", "-m", f"chore: weekly stats sync ({today})"], cwd=ROOT, check=True)
         subprocess.run(["git", "push"], cwd=ROOT, check=True)
-        print("Pushed updated stats.json to GitHub.")
+        print("Pushed updated stats to GitHub.")
     else:
-        print("No stats.json changes to push.")
+        print("No stats changes to push.")
 
 
 def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool):
@@ -449,6 +512,7 @@ def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool):
 
     data = json.loads(STATS_PATH.read_text(encoding="utf-8"))
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    today = datetime.date.today().isoformat()
 
     with sync_playwright() as p:
         ctx = launch_browser_context(p, headless=headless)
@@ -458,9 +522,9 @@ def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool):
         sync_instagram(page, data, ollama_model, ollama_url)
         sync_facebook(page, data, ollama_model, ollama_url)
         sync_threads(page, data, ollama_model, ollama_url)
+        sync_audience_insights(page, ollama_model, ollama_url, today)
         ctx.close()
 
-    today = datetime.date.today().isoformat()
     data["lastUpdated"] = today
     append_weekly_snapshots(data, today)
     STATS_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
