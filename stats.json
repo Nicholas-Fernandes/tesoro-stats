@@ -24,7 +24,7 @@
     {
       "month": "2026-12",
       "label": "Dec 2026",
-      "views": 166230,
+      "views": 195588,
       "followers": 261,
       "likes": 4721,
       "note": "Synced 2026-12-30"
@@ -317,7 +317,7 @@
       "socialbladeUrl": "https://socialblade.com/instagram/user/tesoro.poodle",
       "followersLabel": "Followers",
       "followers": 151,
-      "lifetimeViews": 73343,
+      "lifetimeViews": 96799,
       "totalLikes": 4136,
       "contentLabel": "Posts & Reels",
       "contentCount": 44,
@@ -371,7 +371,7 @@
         {
           "date": "2026-12-30",
           "followers": 151,
-          "lifetimeViews": 73343,
+          "lifetimeViews": 96799,
           "totalLikes": 4136,
           "contentCount": 44
         }
@@ -423,7 +423,7 @@
       "socialbladeUrl": "https://socialblade.com/tiktok/user/tesoro.poodle",
       "followersLabel": "Followers",
       "followers": 16,
-      "lifetimeViews": 11798,
+      "lifetimeViews": 17700,
       "totalLikes": 550,
       "contentLabel": "Videos",
       "contentCount": 44,
@@ -588,7 +588,7 @@
         {
           "date": "2026-12-30",
           "followers": 16,
-          "lifetimeViews": 11798,
+          "lifetimeViews": 17700,
           "totalLikes": 550,
           "contentCount": 44
         }
@@ -656,7 +656,7 @@
           "followers": 8,
           "lifetimeViews": 1542,
           "totalLikes": null,
-          "contentCount": 10
+          "contentCount": null
         }
       ],
       "topVideos": [],
@@ -671,7 +671,7 @@
       "followers": 4,
       "lifetimeViews": 1084,
       "totalLikes": null,
-      "totalInteractions": null,
+      "totalInteractions": 183,
       "contentLabel": "Threads",
       "contentCount": null,
       "createdOn": "Nov 29, 2026",
