@@ -24,9 +24,9 @@
     {
       "month": "2026-12",
       "label": "Dec 2026",
-      "views": 166176,
-      "followers": 253,
-      "likes": 4686,
+      "views": 166230,
+      "followers": 261,
+      "likes": 4721,
       "note": "Synced 2026-12-30"
     }
   ],
@@ -39,7 +39,7 @@
       "followersLabel": "Subscribers",
       "followers": 82,
       "lifetimeViews": 78463,
-      "totalLikes": null,
+      "totalLikes": 35,
       "contentLabel": "Videos",
       "contentCount": 45,
       "createdOn": "Oct 5, 2026",
@@ -266,7 +266,7 @@
           "date": "2026-12-30",
           "followers": 82,
           "lifetimeViews": 78463,
-          "totalLikes": null,
+          "totalLikes": 35,
           "contentCount": 45
         }
       ],
@@ -317,7 +317,7 @@
       "socialbladeUrl": "https://socialblade.com/instagram/user/tesoro.poodle",
       "followersLabel": "Followers",
       "followers": 151,
-      "lifetimeViews": 74831,
+      "lifetimeViews": 73343,
       "totalLikes": 4136,
       "contentLabel": "Posts & Reels",
       "contentCount": 44,
@@ -371,7 +371,7 @@
         {
           "date": "2026-12-30",
           "followers": 151,
-          "lifetimeViews": 74831,
+          "lifetimeViews": 73343,
           "totalLikes": 4136,
           "contentCount": 44
         }
@@ -391,12 +391,6 @@
         },
         {
           "title": "Instagram Reel",
-          "views": "1.8K",
-          "viewsNum": 1801,
-          "url": "https://www.instagram.com/tesoro.poodle/reel/DfogKbIosFt/"
-        },
-        {
-          "title": "Instagram Reel",
           "views": "1.7K",
           "viewsNum": 1659,
           "url": "https://www.instagram.com/tesoro.poodle/reel/Df9E2t0h0Ex/"
@@ -412,6 +406,12 @@
           "views": "1.5K",
           "viewsNum": 1490,
           "url": "https://www.instagram.com/tesoro.poodle/reel/DgW7r0xNIgm/"
+        },
+        {
+          "title": "Instagram Reel",
+          "views": "1.4K",
+          "viewsNum": 1369,
+          "url": "https://www.instagram.com/tesoro.poodle/reel/DghUKE0ClR4/"
         }
       ],
       "sourceNote": "Followers, posts & est. likes from SocialBlade. Run scripts/sync_local.py (logged in) to pull lifetime views & top Reels since Oct 5, 2026."
@@ -639,11 +639,11 @@
       "url": "https://www.facebook.com/profile.php?id=61597165134368",
       "socialbladeUrl": null,
       "followersLabel": "Followers",
-      "followers": null,
-      "lifetimeViews": null,
+      "followers": 8,
+      "lifetimeViews": 1542,
       "totalLikes": null,
       "contentLabel": "Posts & Reels",
-      "contentCount": null,
+      "contentCount": 10,
       "createdOn": "Dec 1, 2026",
       "grade": null,
       "ranks": [],
@@ -652,10 +652,10 @@
       "weeklyHistory": [
         {
           "date": "2026-12-30",
-          "followers": null,
-          "lifetimeViews": null,
+          "followers": 8,
+          "lifetimeViews": 1542,
           "totalLikes": null,
-          "contentCount": null
+          "contentCount": 10
         }
       ],
       "topVideos": [],
@@ -728,5 +728,10 @@
       "topVideos": [],
       "sourceNote": "Live follower count from Threads. Run scripts/sync_local.py (logged in) to pull lifetime views, likes & post count since Dec 1, 2026."
     }
+  },
+  "syncMeta": {
+    "auditIntervalDays": 90,
+    "lastMode": "full_audit",
+    "lastFullAudit": "2026-12-30"
   }
 }
