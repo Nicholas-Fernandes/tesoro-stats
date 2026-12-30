@@ -372,21 +372,42 @@ def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str, full_aud
         m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", views_text, re.I)
         fb_views = parse_compact_number(m_views.group(1)) if m_views else None
 
-        # Pull Interactions from Facebook Professional Dashboard Interactions Insights
-        page.goto(
-            f"https://www.facebook.com/professional_dashboard/profile_insights/interactions/?date_range={date_range}",
-            wait_until="domcontentloaded",
-            timeout=25000,
-        )
-        time.sleep(4)
+        # Pull Interactions from Facebook Professional Dashboard overview (and interactions subpage)
+        def extract_fb_interactions(txt: str):
+            patterns = [
+                r"(?:Content\s+)?Interactions\s*[\n:]+\s*([\d,.]+[KMB]?)",
+                r"Post\s+engagements?\s*[\n:]+\s*([\d,.]+[KMB]?)",
+                r"Engagement\s*[\n:]+\s*([\d,.]+[KMB]?)",
+                r"([\d,.]+[KMB]?)\s*[\n]+\s*(?:Content\s+)?Interactions",
+                r"(?:Content\s+)?Interactions\s+([\d,.]+[KMB]?)",
+            ]
+            for pat in patterns:
+                m = re.search(pat, txt, re.I)
+                if m:
+                    val = parse_compact_number(m.group(1))
+                    if val is not None:
+                        return val
+            return None
+
+        page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(5)
         dash_text = page.inner_text("body")
-        m_int = re.search(r"(?:Content\s+)?[Ii]nteractions\s+([\d,.]+[KMB]?)", dash_text)
-        if not m_int:
-            page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
-            time.sleep(4)
-            dash_text = page.inner_text("body")
-            m_int = re.search(r"(?:Content\s+)?[Ii]nteractions\s+([\d,.]+[KMB]?)", dash_text)
-        fb_int = parse_compact_number(m_int.group(1)) if m_int else None
+        fb_int = extract_fb_interactions(dash_text)
+        if fb_int is None:
+            for sub_url in (
+                f"https://www.facebook.com/professional_dashboard/profile_insights/interactions/?date_range={date_range}",
+                f"https://www.facebook.com/professional_dashboard/insights/content_interactions/?date_range={date_range}",
+            ):
+                page.goto(sub_url, wait_until="domcontentloaded", timeout=25000)
+                time.sleep(4)
+                sub_text = page.inner_text("body")
+                fb_int = extract_fb_interactions(sub_text)
+                if fb_int is not None:
+                    break
+        if fb_int is None:
+            hints = [ln.strip() for ln in dash_text.splitlines() if re.search(r"interact|engage", ln, re.I)][:4]
+            if hints:
+                print(f"  [debug] Facebook dashboard interaction lines: {hints}")
         if fb_views is None:
             m_dv = re.search(r"Views\s+([\d,.]+[KMB]?)", dash_text, re.I)
             if m_dv:
