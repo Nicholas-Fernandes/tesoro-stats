@@ -5,23 +5,63 @@
     "instagram": {
       "name": "Instagram",
       "handle": "@tesoro.poodle",
-      "synced": false,
-      "gender": { "female": null, "male": null, "other": null },
+      "synced": true,
+      "gender": {
+        "female": null,
+        "male": null,
+        "other": null
+      },
       "ageRanges": [
-        { "range": "13–17", "pct": null },
-        { "range": "18–24", "pct": null },
-        { "range": "25–34", "pct": null },
-        { "range": "35–44", "pct": null },
-        { "range": "45–54", "pct": null },
-        { "range": "55+", "pct": null }
+        {
+          "range": "13\u201317",
+          "pct": null
+        },
+        {
+          "range": "18\u201324",
+          "pct": null
+        },
+        {
+          "range": "25\u201334",
+          "pct": null
+        },
+        {
+          "range": "35\u201344",
+          "pct": null
+        },
+        {
+          "range": "45\u201354",
+          "pct": null
+        },
+        {
+          "range": "55+",
+          "pct": null
+        }
       ],
       "topCountries": [],
       "topCities": [],
-      "reachSplit": { "followers": null, "nonFollowers": null },
+      "reachSplit": {
+        "followers": 5,
+        "nonFollowers": 95
+      },
       "bestTimes": {
         "topWindows": [],
-        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "slots": [
+          "6 AM",
+          "9 AM",
+          "12 PM",
+          "3 PM",
+          "6 PM",
+          "9 PM"
+        ],
         "heatmap": []
       }
     },
@@ -29,45 +69,125 @@
       "name": "YouTube",
       "handle": "@Tesoro.poodle",
       "synced": false,
-      "gender": { "female": null, "male": null, "other": null },
+      "gender": {
+        "female": null,
+        "male": null,
+        "other": null
+      },
       "ageRanges": [
-        { "range": "13–17", "pct": null },
-        { "range": "18–24", "pct": null },
-        { "range": "25–34", "pct": null },
-        { "range": "35–44", "pct": null },
-        { "range": "45–54", "pct": null },
-        { "range": "55+", "pct": null }
+        {
+          "range": "13\u201317",
+          "pct": null
+        },
+        {
+          "range": "18\u201324",
+          "pct": null
+        },
+        {
+          "range": "25\u201334",
+          "pct": null
+        },
+        {
+          "range": "35\u201344",
+          "pct": null
+        },
+        {
+          "range": "45\u201354",
+          "pct": null
+        },
+        {
+          "range": "55+",
+          "pct": null
+        }
       ],
       "topCountries": [],
       "topCities": [],
-      "reachSplit": { "followers": null, "nonFollowers": null },
+      "reachSplit": {
+        "followers": null,
+        "nonFollowers": null
+      },
       "bestTimes": {
         "topWindows": [],
-        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "slots": [
+          "6 AM",
+          "9 AM",
+          "12 PM",
+          "3 PM",
+          "6 PM",
+          "9 PM"
+        ],
         "heatmap": []
       }
     },
     "tiktok": {
       "name": "TikTok",
       "handle": "@tesoro.poodle",
-      "synced": false,
-      "gender": { "female": null, "male": null, "other": null },
+      "synced": true,
+      "gender": {
+        "female": 72,
+        "male": 28,
+        "other": 0
+      },
       "ageRanges": [
-        { "range": "13–17", "pct": null },
-        { "range": "18–24", "pct": null },
-        { "range": "25–34", "pct": null },
-        { "range": "35–44", "pct": null },
-        { "range": "45–54", "pct": null },
-        { "range": "55+", "pct": null }
+        {
+          "range": "13\u201317",
+          "pct": null
+        },
+        {
+          "range": "18\u201324",
+          "pct": 30.5
+        },
+        {
+          "range": "25\u201334",
+          "pct": 46.1
+        },
+        {
+          "range": "35\u201344",
+          "pct": 14.2
+        },
+        {
+          "range": "45\u201354",
+          "pct": 5.9
+        },
+        {
+          "range": "55+",
+          "pct": 3.3
+        }
       ],
       "topCountries": [],
       "topCities": [],
-      "reachSplit": { "followers": null, "nonFollowers": null },
+      "reachSplit": {
+        "followers": null,
+        "nonFollowers": null
+      },
       "bestTimes": {
         "topWindows": [],
-        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "slots": [
+          "6 AM",
+          "9 AM",
+          "12 PM",
+          "3 PM",
+          "6 PM",
+          "9 PM"
+        ],
         "heatmap": []
       }
     },
@@ -75,22 +195,62 @@
       "name": "Facebook",
       "handle": "tesoro.poodle",
       "synced": false,
-      "gender": { "female": null, "male": null, "other": null },
+      "gender": {
+        "female": null,
+        "male": null,
+        "other": null
+      },
       "ageRanges": [
-        { "range": "13–17", "pct": null },
-        { "range": "18–24", "pct": null },
-        { "range": "25–34", "pct": null },
-        { "range": "35–44", "pct": null },
-        { "range": "45–54", "pct": null },
-        { "range": "55+", "pct": null }
+        {
+          "range": "13\u201317",
+          "pct": null
+        },
+        {
+          "range": "18\u201324",
+          "pct": null
+        },
+        {
+          "range": "25\u201334",
+          "pct": null
+        },
+        {
+          "range": "35\u201344",
+          "pct": null
+        },
+        {
+          "range": "45\u201354",
+          "pct": null
+        },
+        {
+          "range": "55+",
+          "pct": null
+        }
       ],
       "topCountries": [],
       "topCities": [],
-      "reachSplit": { "followers": null, "nonFollowers": null },
+      "reachSplit": {
+        "followers": null,
+        "nonFollowers": null
+      },
       "bestTimes": {
         "topWindows": [],
-        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        "slots": ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "slots": [
+          "6 AM",
+          "9 AM",
+          "12 PM",
+          "3 PM",
+          "6 PM",
+          "9 PM"
+        ],
         "heatmap": []
       }
     }
