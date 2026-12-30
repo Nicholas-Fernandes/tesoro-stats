@@ -239,23 +239,17 @@ def sync_youtube(page, data: dict, ollama_model: str, ollama_url: str, full_audi
         if m_views:
             reconcile_metric(yt, "lifetimeViews", int(m_views.group(1).replace(",", "")), full_audit, "YouTube")
 
-        # Pull total likes from YouTube Studio Analytics if logged in, otherwise sum across Shorts
-        studio_likes = None
-        page.goto("https://studio.youtube.com/", wait_until="domcontentloaded", timeout=20000)
-        time.sleep(3)
-        if "studio.youtube.com" in page.url and "accounts.google.com" not in page.url:
-            studio_text = page.inner_text("body")
-            m_sl = re.search(r"Likes\s+([\d,.]+[KMB]?)", studio_text, re.I)
-            if m_sl:
-                studio_likes = parse_compact_number(m_sl.group(1))
-            elif ollama_model:
-                res = extract_with_ollama(ollama_model, "YouTube Studio", studio_text, ollama_url)
-                if res.get("totalLikes") is not None:
-                    studio_likes = int(res["totalLikes"])
+        # Sum exact likeCount across all Shorts + regular videos (avoids YouTube Studio homepage's single-video card)
+        try:
+            page.goto("https://www.youtube.com/@Tesoro.poodle/videos", wait_until="domcontentloaded", timeout=20000)
+            time.sleep(2)
+            vhtml = page.content()
+            reg_vids = list(dict.fromkeys(re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', vhtml)))
+            all_vids = list(dict.fromkeys(all_vids + reg_vids))
+        except Exception:
+            pass
 
-        if studio_likes is not None:
-            reconcile_metric(yt, "totalLikes", studio_likes, full_audit, "YouTube")
-        elif all_vids and (full_audit or yt.get("totalLikes") is None):
+        if all_vids and (full_audit or yt.get("totalLikes") is None):
             summed_likes = fetch_youtube_short_likes(all_vids)
             if summed_likes is not None:
                 reconcile_metric(yt, "totalLikes", summed_likes, full_audit, "YouTube")
@@ -378,11 +372,20 @@ def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str, full_aud
         m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", views_text, re.I)
         fb_views = parse_compact_number(m_views.group(1)) if m_views else None
 
-        # Pull Interactions from Facebook Professional Dashboard overview
-        page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
+        # Pull Interactions from Facebook Professional Dashboard Interactions Insights
+        page.goto(
+            f"https://www.facebook.com/professional_dashboard/profile_insights/interactions/?date_range={date_range}",
+            wait_until="domcontentloaded",
+            timeout=25000,
+        )
         time.sleep(4)
         dash_text = page.inner_text("body")
         m_int = re.search(r"(?:Content\s+)?[Ii]nteractions\s+([\d,.]+[KMB]?)", dash_text)
+        if not m_int:
+            page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
+            time.sleep(4)
+            dash_text = page.inner_text("body")
+            m_int = re.search(r"(?:Content\s+)?[Ii]nteractions\s+([\d,.]+[KMB]?)", dash_text)
         fb_int = parse_compact_number(m_int.group(1)) if m_int else None
         if fb_views is None:
             m_dv = re.search(r"Views\s+([\d,.]+[KMB]?)", dash_text, re.I)
