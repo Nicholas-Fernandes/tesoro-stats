@@ -1395,6 +1395,7 @@
     };
 
     const PLATFORM_KEYS = ["youtube", "instagram", "tiktok", "facebook", "threads"];
+    const INTERACTION_PLATFORMS = new Set(["facebook", "threads"]);
     const STORAGE_KEY = "tesoro_stats_override_v2";
     const THEME_KEY = "tesoro_theme_v1";
     const GH_TOKEN_KEY = "tesoro_gh_token_v1";
@@ -1564,13 +1565,13 @@
           "totalLikes": null,
           "contentLabel": "Posts & Reels",
           "contentCount": null,
-          "createdOn": "Dec 1, 2026",
+          "createdOn": "Nov 29, 2026",
           "grade": null,
           "ranks": [],
           "extraMetrics": [],
           "dailyMetrics": [],
           "topVideos": [],
-          "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Dec 1, 2026."
+          "sourceNote": "Synced from Facebook Professional Dashboard Insights (since Nov 29, 2026)."
         },
         "threads": {
           "name": "Threads",
@@ -1583,7 +1584,7 @@
           "totalLikes": null,
           "contentLabel": "Threads",
           "contentCount": null,
-          "createdOn": "Dec 1, 2026",
+          "createdOn": "Nov 29, 2026",
           "grade": null,
           "ranks": [],
           "topics": ["Pets", "Dogs of Threads", "Poodles of Threads"],
@@ -1950,14 +1951,20 @@
     };
 
     function getTotals() {
-      let followers = 0, views = 0, likes = 0, viewsCounted = 0, followersCounted = 0, likesCounted = 0;
+      let followers = 0, views = 0, likes = 0, interactions = 0;
+      let viewsCounted = 0, followersCounted = 0, likesCounted = 0, interactionsCounted = 0;
       for (const key of PLATFORM_KEYS) {
         const p = statsData.platforms[key];
         if (typeof p.followers === "number") { followers += p.followers; followersCounted++; }
         if (typeof p.lifetimeViews === "number") { views += p.lifetimeViews; viewsCounted++; }
-        if (typeof p.totalLikes === "number") { likes += p.totalLikes; likesCounted++; }
+        if (INTERACTION_PLATFORMS.has(key)) {
+          const iv = typeof p.totalInteractions === "number" ? p.totalInteractions : p.totalLikes;
+          if (typeof iv === "number") { interactions += iv; interactionsCounted++; }
+        } else {
+          if (typeof p.totalLikes === "number") { likes += p.totalLikes; likesCounted++; }
+        }
       }
-      return { followers, views, likes, viewsCounted, followersCounted, likesCounted };
+      return { followers, views, likes, interactions, viewsCounted, followersCounted, likesCounted, interactionsCounted };
     }
 
     function getAllTopPerformers() {
@@ -2347,13 +2354,16 @@
           : key === "tiktok" ? `Avg 12.5 likes/vid`
           : key === "threads" ? `${(p.topics || []).length} Topics`
           : `Sync via local script`;
+        const isInt = INTERACTION_PLATFORMS.has(key);
+        const engVal = isInt ? (p.totalInteractions ?? p.totalLikes) : p.totalLikes;
+        const engDisplay = fmt(engVal) ? `${fmt(engVal)}${isInt ? ' <span style="font-size:11px;font-weight:500;color:var(--text-muted)">int.</span>' : ""}` : "—";
         return `
           <tr class="clickable" onclick="selectTab('${key}')">
             <td><span class="plat-dot" style="background:${meta.dot}"></span><strong>${p.name}</strong></td>
             <td style="color:var(--text-muted)">${p.handle}</td>
             <td class="num"><strong>${fmt(p.followers) ?? "—"}</strong></td>
             <td class="num"><strong>${fmt(p.lifetimeViews) ?? "—"}</strong></td>
-            <td class="num"><strong>${fmt(p.totalLikes) ?? "—"}</strong></td>
+            <td class="num"><strong>${engDisplay}</strong></td>
             <td class="num">${fmt(p.contentCount) ?? "—"}</td>
             <td style="color:var(--text-muted)">${extra}</td>
           </tr>
@@ -2395,7 +2405,12 @@
           <div class="stat-card">
             <div class="stat-card-value">${fmt(totals.likes)}</div>
             <div class="stat-card-label">Total Likes</div>
-            <div class="stat-card-sub">Across ${totals.likesCounted} of 5 platforms</div>
+            <div class="stat-card-sub">YT · IG · TikTok (${totals.likesCounted}/3)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value">${totals.interactionsCounted ? fmt(totals.interactions) : "—"}</div>
+            <div class="stat-card-label">Total Interactions</div>
+            <div class="stat-card-sub">Facebook · Threads (${totals.interactionsCounted}/2)</div>
           </div>
           <div class="stat-card">
             <div class="stat-card-value">5</div>
@@ -2418,7 +2433,7 @@
                     <th>Handle</th>
                     <th class="num">Followers</th>
                     <th class="num">Lifetime Views</th>
-                    <th class="num">Total Likes</th>
+                    <th class="num">Likes / Interactions</th>
                     <th class="num">Content</th>
                     <th>Highlights</th>
                   </tr>
@@ -2527,6 +2542,9 @@
       const meta = PLATFORM_META[key];
       const since = p.createdOn || statsData.pet.accountOriginationLabel || "Oct 5, 2026";
 
+      const isIntPlat = INTERACTION_PLATFORMS.has(key);
+      const engMetricVal = isIntPlat ? (p.totalInteractions ?? p.totalLikes) : p.totalLikes;
+
       // Core 4 KPI cards on every platform tab
       const coreCards = `
         <div class="cards-grid">
@@ -2536,9 +2554,9 @@
             <div class="stat-card-sub">Since ${since}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card-value">${fmt(p.totalLikes) ?? "—"}</div>
-            <div class="stat-card-label">Total Likes</div>
-            <div class="stat-card-sub">Lifetime likes</div>
+            <div class="stat-card-value">${fmt(engMetricVal) ?? "—"}</div>
+            <div class="stat-card-label">${isIntPlat ? "Total Interactions" : "Total Likes"}</div>
+            <div class="stat-card-sub">${isIntPlat ? "Likes, comments &amp; shares" : "Lifetime likes"}</div>
           </div>
           <div class="stat-card">
             <div class="stat-card-value">${fmt(p.followers) ?? "—"}</div>

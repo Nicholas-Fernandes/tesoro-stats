@@ -642,9 +642,10 @@
       "followers": 8,
       "lifetimeViews": 1542,
       "totalLikes": null,
+      "totalInteractions": null,
       "contentLabel": "Posts & Reels",
-      "contentCount": 10,
-      "createdOn": "Dec 1, 2026",
+      "contentCount": null,
+      "createdOn": "Nov 29, 2026",
       "grade": null,
       "ranks": [],
       "extraMetrics": [],
@@ -659,7 +660,7 @@
         }
       ],
       "topVideos": [],
-      "sourceNote": "Run scripts/sync_local.py (logged into Facebook / Meta Business Suite) to pull lifetime views, likes, followers & posts since Dec 1, 2026."
+      "sourceNote": "Synced from Facebook Professional Dashboard Insights (since Nov 29, 2026)."
     },
     "threads": {
       "name": "Threads",
@@ -670,9 +671,10 @@
       "followers": 4,
       "lifetimeViews": 1084,
       "totalLikes": null,
+      "totalInteractions": null,
       "contentLabel": "Threads",
       "contentCount": null,
-      "createdOn": "Dec 1, 2026",
+      "createdOn": "Nov 29, 2026",
       "grade": null,
       "ranks": [],
       "topics": [

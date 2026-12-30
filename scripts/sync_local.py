@@ -269,8 +269,9 @@ def sync_tiktok(page, data: dict, ollama_model: str, ollama_url: str, full_audit
     tt = data["platforms"]["tiktok"]
     print("Syncing TikTok...")
     try:
+        # Followers, lifetime likes (heartCount), and video count from public profile JSON
         page.goto("https://www.tiktok.com/@tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
+        time.sleep(3)
         html = page.content()
         m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', html)
         if m:
@@ -283,61 +284,29 @@ def sync_tiktok(page, data: dict, ollama_model: str, ollama_url: str, full_audit
             if stats.get("videoCount") is not None:
                 tt["contentCount"] = int(stats["videoCount"])
 
-        # Try TikTok Studio Creator Insights first if logged in
-        studio_views = None
-        try:
-            page.goto("https://www.tiktok.com/tiktokstudio/analytics", wait_until="domcontentloaded", timeout=20000)
-            time.sleep(4)
-            if "tiktokstudio/analytics" in page.url and "login" not in page.url:
-                st = page.inner_text("body")
-                m_sv = re.search(r"(?:Post|Video)\s+views\s+([\d,.]+[KMB]?)", st, re.I)
-                if m_sv:
-                    studio_views = parse_compact_number(m_sv.group(1))
-                elif ollama_model:
-                    res = extract_with_ollama(ollama_model, "TikTok Studio Analytics", st, ollama_url)
-                    if res.get("lifetimeViews") is not None:
-                        studio_views = int(res["lifetimeViews"])
-        except Exception:
-            pass
-
-        # Scroll profile grid to sum video views & find top TikToks
-        page.goto("https://www.tiktok.com/@tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(3)
-        scrolls = 12 if full_audit else 4
-        for _ in range(scrolls):
-            page.mouse.wheel(0, 1400)
-            time.sleep(1.0)
-        items = page.eval_on_selector_all(
-            'a[href*="/video/"]',
-            """els => els.map(a => ({
-                url: a.href,
-                text: (a.innerText || '').trim(),
-                title: (a.getAttribute('title') || a.querySelector('img')?.alt || '').trim()
-            }))"""
+        # Pull views directly from TikTok Studio Insights (365d on audit, 7d on weekly update)
+        tt_url = (
+            "https://www.tiktok.com/tiktokstudio?dateRange=%7B%22type%22%3A%22fixed%22%2C%22pastDay%22%3A365%7D"
+            if full_audit
+            else "https://www.tiktok.com/tiktokstudio?dateRange=%7B%22type%22%3A%22fixed%22%2C%22pastDay%22%3A7%7D"
         )
-        seen = set()
-        videos = []
-        total_views = 0
-        for it in items:
-            url = it.get("url")
-            if not url or url in seen:
-                continue
-            seen.add(url)
-            vnum = parse_compact_number(it.get("text", "").splitlines()[-1] if it.get("text") else "")
-            if vnum is not None:
-                total_views += vnum
-                videos.append({
-                    "title": (it.get("title") or "TikTok Video")[:90],
-                    "views": format_compact(vnum),
-                    "viewsNum": vnum,
-                    "url": url,
-                })
-        best_views = max(studio_views or 0, total_views or 0) or None
-        if best_views is not None:
-            reconcile_metric(tt, "lifetimeViews", best_views, full_audit, "TikTok")
-        if videos:
-            videos.sort(key=lambda x: x["viewsNum"], reverse=True)
-            tt["topVideos"] = videos[:6]
+        page.goto(tt_url, wait_until="domcontentloaded", timeout=25000)
+        time.sleep(5)
+        if "tiktokstudio" in page.url and "login" not in page.url:
+            st = page.inner_text("body")
+            m_sv = re.search(r"(?:Video|Post)\s+views\s+([\d,.]+[KMB]?)", st, re.I)
+            studio_views = parse_compact_number(m_sv.group(1)) if m_sv else None
+            if studio_views is None and ollama_model:
+                res = extract_with_ollama(ollama_model, "TikTok Studio Insights", st, ollama_url)
+                if res.get("lifetimeViews") is not None:
+                    studio_views = int(res["lifetimeViews"])
+            if studio_views is not None:
+                if full_audit or tt.get("lifetimeViews") is None:
+                    reconcile_metric(tt, "lifetimeViews", studio_views, full_audit, "TikTok")
+                else:
+                    prev_v = tt["lifetimeViews"]
+                    tt["lifetimeViews"] = prev_v + studio_views
+                    print(f"  [weekly +7d] TikTok views: {prev_v} + {studio_views} = {tt['lifetimeViews']}")
 
         print(f"  TikTok: {tt['followers']} followers | {tt['lifetimeViews']} views | {tt['totalLikes']} likes | {tt['contentCount']} videos")
     except Exception as exc:
@@ -349,7 +318,7 @@ def sync_instagram(page, data: dict, ollama_model: str, ollama_url: str, full_au
     print("Syncing Instagram...")
     try:
         page.goto("https://www.instagram.com/tesoro.poodle/", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
+        time.sleep(3)
         text = page.inner_text("body")
         m_posts = re.search(r"([\d,.]+[KMB]?)\s+posts", text, re.I)
         m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
@@ -358,187 +327,127 @@ def sync_instagram(page, data: dict, ollama_model: str, ollama_url: str, full_au
         if m_foll:
             ig["followers"] = parse_compact_number(m_foll.group(1))
 
-        # 1) Pull from Meta Business Suite Creator Insights (covers ALL Reels + posts, not just top grid)
-        suite_views = None
-        try:
-            # Lifetime on 90-day full audit; Last 7 Days delta on weekly incremental sync
-            date_param = "lifetime" if full_audit else "last_7d"
-            page.goto(
-                f"https://business.facebook.com/latest/insights/results?date_preset={date_param}",
-                wait_until="domcontentloaded",
-                timeout=25000,
-            )
-            time.sleep(5)
-            suite_text = page.inner_text("body")
-            if "Log in" not in suite_text[:400]:
-                m_ig_views = re.search(r"Instagram\s+(?:views|reach)\s+([\d,.]+[KMB]?)", suite_text, re.I)
-                if not m_ig_views:
-                    m_ig_views = re.search(r"Views\s+([\d,.]+[KMB]?)", suite_text, re.I)
-                if m_ig_views:
-                    suite_views = parse_compact_number(m_ig_views.group(1))
-                elif ollama_model:
-                    res = extract_with_ollama(ollama_model, "Instagram Meta Business Suite Insights", suite_text, ollama_url)
-                    if res.get("lifetimeViews") is not None:
-                        suite_views = int(res["lifetimeViews"])
-        except Exception:
-            pass
+        # Pull directly from Instagram Insights page (90d on audit, 7d on weekly update)
+        timeframe = "90" if full_audit else "7"
+        page.goto(f"https://www.instagram.com/accounts/insights/?timeframe={timeframe}", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(5)
+        ins_text = page.inner_text("body")
+        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", ins_text, re.I)
+        if not m_views:
+            m_views = re.search(r"([\d,.]+[KMB]?)\s+Views", ins_text, re.I)
+        ins_views = parse_compact_number(m_views.group(1)) if m_views else None
+        if ins_views is None and ollama_model:
+            res = extract_with_ollama(ollama_model, "Instagram Insights", ins_text, ollama_url)
+            if res.get("lifetimeViews") is not None:
+                ins_views = int(res["lifetimeViews"])
 
-        # In weekly mode, add the 7-day Creator Insights delta onto the saved lifetime baseline
-        if not full_audit and suite_views and ig.get("lifetimeViews"):
-            prev_v = ig["lifetimeViews"]
-            ig["lifetimeViews"] = prev_v + suite_views
-            print(f"  [weekly +7d] Instagram views: {prev_v} + {suite_views} = {ig['lifetimeViews']}")
-
-        # 2) Scroll Reels grid for Top Performers (and full sum on 90-day audit)
-        page.goto("https://www.instagram.com/tesoro.poodle/reels/", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
-        max_scrolls = 16 if full_audit else 4
-        prev_count = 0
-        for _ in range(max_scrolls):
-            page.mouse.wheel(0, 1500)
-            time.sleep(1.2)
-            cur_count = page.eval_on_selector_all('a[href*="/reel/"]', "els => els.length")
-            if cur_count == prev_count and cur_count > 0:
-                break
-            prev_count = cur_count
-
-        reels = page.eval_on_selector_all(
-            'a[href*="/reel/"]',
-            """els => els.map(a => ({
-                url: a.href,
-                text: (a.innerText || '').trim(),
-                alt: (a.querySelector('img')?.alt || '').trim()
-            }))"""
-        )
-        seen = set()
-        top_reels = []
-        views_sum = 0
-        for r in reels:
-            url = r.get("url")
-            if not url or url in seen:
-                continue
-            seen.add(url)
-            lines = [ln.strip() for ln in (r.get("text") or "").splitlines() if ln.strip()]
-            vnum = parse_compact_number(lines[-1]) if lines else None
-            if vnum is not None:
-                views_sum += vnum
-                top_reels.append({
-                    "title": (r.get("alt") or "Instagram Reel")[:90],
-                    "views": format_compact(vnum),
-                    "viewsNum": vnum,
-                    "url": url,
-                })
-        if full_audit:
-            best_ig_views = max(suite_views or 0, views_sum or 0) or None
-            if best_ig_views is not None:
-                reconcile_metric(ig, "lifetimeViews", best_ig_views, full_audit, "Instagram")
-        elif views_sum > (ig.get("lifetimeViews") or 0):
-            ig["lifetimeViews"] = views_sum
-
-        if top_reels:
-            top_reels.sort(key=lambda x: x["viewsNum"], reverse=True)
-            ig["topVideos"] = top_reels[:6]
+        if ins_views is not None:
+            if full_audit or ig.get("lifetimeViews") is None:
+                reconcile_metric(ig, "lifetimeViews", ins_views, full_audit, "Instagram")
+            else:
+                prev_v = ig["lifetimeViews"]
+                ig["lifetimeViews"] = prev_v + ins_views
+                print(f"  [weekly +7d] Instagram views: {prev_v} + {ins_views} = {ig['lifetimeViews']}")
 
         print(f"  Instagram: {ig['followers']} followers | {ig['lifetimeViews']} views | {ig['totalLikes']} likes | {ig['contentCount']} posts")
     except Exception as exc:
         print(f"  Instagram sync error: {exc}")
 
 
-def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str):
+def sync_facebook(page, data: dict, ollama_model: str, ollama_url: str, full_audit: bool = True):
     fb = data["platforms"]["facebook"]
     print("Syncing Facebook...")
     fb_url = "https://www.facebook.com/profile.php?id=61597165134368"
     try:
         page.goto(fb_url, wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
+        time.sleep(3)
         text = page.inner_text("body")
         m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
-        m_likes = re.search(r"([\d,.]+[KMB]?)\s+likes", text, re.I)
         if m_foll:
             fb["followers"] = parse_compact_number(m_foll.group(1))
-        if m_likes:
-            fb["totalLikes"] = parse_compact_number(m_likes.group(1))
 
-        # Check Facebook Reels tab for reel count and views
-        page.goto(f"{fb_url}&sk=reels_tab", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
-        for _ in range(4):
-            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            time.sleep(1.2)
-        reels_links = page.evaluate("""() => {
-          return Array.from(document.querySelectorAll('a[href*="/reel/"]')).map(a => ({
-            url: a.href.split('?')[0],
-            text: (a.innerText || '').trim()
-          }));
-        }""")
-        seen_fb = set()
-        fb_views = 0
-        for r in reels_links:
-            u = r.get("url")
-            if not u or u in seen_fb:
-                continue
-            seen_fb.add(u)
-            lines = [ln.strip() for ln in (r.get("text") or "").splitlines() if ln.strip()]
-            for ln in reversed(lines):
-                v = parse_compact_number(ln)
-                if v is not None:
-                    fb_views += v
-                    break
-        if seen_fb:
-            fb["contentCount"] = len(seen_fb)
-        if fb_views > 0:
-            fb["lifetimeViews"] = fb_views
-
-        # Check Meta Business Suite Insights if logged in
-        page.goto("https://business.facebook.com/latest/insights/results", wait_until="domcontentloaded", timeout=25000)
+        # Pull Views directly from Facebook Professional Dashboard Insights
+        date_range = "THIS_YEAR" if full_audit else "LAST_7D"
+        page.goto(
+            f"https://www.facebook.com/professional_dashboard/profile_insights/views/?date_range={date_range}",
+            wait_until="domcontentloaded",
+            timeout=25000,
+        )
         time.sleep(5)
-        suite_text = page.inner_text("body")
-        m_views = re.search(r"(?:Facebook\s+)?Views\s+([\d,.]+[KMB]?)", suite_text, re.I)
-        if m_views:
-            suite_v = parse_compact_number(m_views.group(1))
-            if suite_v and (fb["lifetimeViews"] is None or suite_v > fb["lifetimeViews"]):
-                fb["lifetimeViews"] = suite_v
+        views_text = page.inner_text("body")
+        m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", views_text, re.I)
+        fb_views = parse_compact_number(m_views.group(1)) if m_views else None
 
-        if ollama_model:
-            res = extract_with_ollama(ollama_model, "Facebook / Meta Business Suite", text + "\n" + suite_text, ollama_url)
-            for k in ("followers", "lifetimeViews", "totalLikes", "contentCount"):
-                if res.get(k) is not None:
-                    fb[k] = int(res[k])
+        # Pull Interactions from Facebook Professional Dashboard overview
+        page.goto("https://www.facebook.com/professional_dashboard/", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(4)
+        dash_text = page.inner_text("body")
+        m_int = re.search(r"(?:Content\s+)?[Ii]nteractions\s+([\d,.]+[KMB]?)", dash_text)
+        fb_int = parse_compact_number(m_int.group(1)) if m_int else None
+        if fb_views is None:
+            m_dv = re.search(r"Views\s+([\d,.]+[KMB]?)", dash_text, re.I)
+            if m_dv:
+                fb_views = parse_compact_number(m_dv.group(1))
 
-        print(f"  Facebook: {fb['followers']} followers | {fb['lifetimeViews']} views | {fb['totalLikes']} likes | {fb['contentCount']} posts")
+        if ollama_model and (fb_views is None or fb_int is None):
+            res = extract_with_ollama(ollama_model, "Facebook Professional Dashboard", views_text + "\n" + dash_text, ollama_url)
+            if fb_views is None and res.get("lifetimeViews") is not None:
+                fb_views = int(res["lifetimeViews"])
+            if fb_int is None and res.get("totalLikes") is not None:
+                fb_int = int(res["totalLikes"])
+
+        if fb_views is not None:
+            if full_audit or fb.get("lifetimeViews") is None:
+                reconcile_metric(fb, "lifetimeViews", fb_views, full_audit, "Facebook")
+            else:
+                prev_v = fb["lifetimeViews"]
+                fb["lifetimeViews"] = prev_v + fb_views
+                print(f"  [weekly +7d] Facebook views: {prev_v} + {fb_views} = {fb['lifetimeViews']}")
+        if fb_int is not None:
+            reconcile_metric(fb, "totalInteractions", fb_int, full_audit, "Facebook")
+
+        print(f"  Facebook: {fb['followers']} followers | {fb['lifetimeViews']} views | {fb.get('totalInteractions')} interactions | {fb['contentCount']} posts")
     except Exception as exc:
         print(f"  Facebook sync error: {exc}")
 
 
-def sync_threads(page, data: dict, ollama_model: str, ollama_url: str):
+def sync_threads(page, data: dict, ollama_model: str, ollama_url: str, full_audit: bool = True):
     th = data["platforms"]["threads"]
     print("Syncing Threads...")
     try:
         page.goto("https://www.threads.com/@tesoro.poodle", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
+        time.sleep(3)
         text = page.inner_text("body")
         m_foll = re.search(r"([\d,.]+[KMB]?)\s+followers", text, re.I)
         if m_foll:
             th["followers"] = parse_compact_number(m_foll.group(1))
 
-        # Check Threads Insights page if logged in
-        page.goto("https://www.threads.com/insights", wait_until="domcontentloaded", timeout=25000)
-        time.sleep(4)
+        # Pull Views & Interactions directly from Threads Insights (90d on audit, 7d on weekly update)
+        days = "90" if full_audit else "7"
+        page.goto(f"https://www.threads.com/insights?days={days}&hl=en", wait_until="domcontentloaded", timeout=25000)
+        time.sleep(5)
         ins_text = page.inner_text("body")
         m_views = re.search(r"Views\s+([\d,.]+[KMB]?)", ins_text, re.I)
-        m_likes = re.search(r"Likes\s+([\d,.]+[KMB]?)", ins_text, re.I)
-        if m_views:
-            th["lifetimeViews"] = parse_compact_number(m_views.group(1))
-        if m_likes:
-            th["totalLikes"] = parse_compact_number(m_likes.group(1))
+        m_int = re.search(r"Interactions\s+([\d,.]+[KMB]?)", ins_text, re.I)
+        th_views = parse_compact_number(m_views.group(1)) if m_views else None
+        th_int = parse_compact_number(m_int.group(1)) if m_int else None
 
-        if ollama_model:
-            res = extract_with_ollama(ollama_model, "Threads", text + "\n" + ins_text, ollama_url)
-            for k in ("followers", "lifetimeViews", "totalLikes", "contentCount"):
-                if res.get(k) is not None:
-                    th[k] = int(res[k])
+        if th_views is not None:
+            if full_audit or th.get("lifetimeViews") is None:
+                reconcile_metric(th, "lifetimeViews", th_views, full_audit, "Threads")
+            else:
+                prev_v = th["lifetimeViews"]
+                th["lifetimeViews"] = prev_v + th_views
+                print(f"  [weekly +7d] Threads views: {prev_v} + {th_views} = {th['lifetimeViews']}")
+        if th_int is not None:
+            if full_audit or th.get("totalInteractions") is None:
+                reconcile_metric(th, "totalInteractions", th_int, full_audit, "Threads")
+            else:
+                prev_i = th["totalInteractions"]
+                th["totalInteractions"] = prev_i + th_int
+                print(f"  [weekly +7d] Threads interactions: {prev_i} + {th_int} = {th['totalInteractions']}")
 
-        print(f"  Threads: {th['followers']} followers | {th['lifetimeViews']} views | {th['totalLikes']} likes | {th['contentCount']} threads")
+        print(f"  Threads: {th['followers']} followers | {th['lifetimeViews']} views | {th.get('totalInteractions')} interactions | {th['contentCount']} threads")
     except Exception as exc:
         print(f"  Threads sync error: {exc}")
 
@@ -677,8 +586,8 @@ def run_sync(headless: bool, ollama_model: str, ollama_url: str, push: bool, for
         sync_youtube(page, data, ollama_model, ollama_url, full_audit=full_audit)
         sync_tiktok(page, data, ollama_model, ollama_url, full_audit=full_audit)
         sync_instagram(page, data, ollama_model, ollama_url, full_audit=full_audit)
-        sync_facebook(page, data, ollama_model, ollama_url)
-        sync_threads(page, data, ollama_model, ollama_url)
+        sync_facebook(page, data, ollama_model, ollama_url, full_audit=full_audit)
+        sync_threads(page, data, ollama_model, ollama_url, full_audit=full_audit)
         sync_audience_insights(page, ollama_model, ollama_url, today)
         ctx.close()
 
