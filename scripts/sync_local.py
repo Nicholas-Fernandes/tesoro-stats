@@ -670,6 +670,9 @@ def sync_audience_insights(page, ollama_model: str, ollama_url: str, today: str)
         any_updated = False
 
         sources = {
+            "youtube": [
+                "https://studio.youtube.com/channel/UCfBE8WmQlB0GWC7a1zaEQiQ/analytics/hub_audience",
+            ],
             "instagram": [
                 "https://www.instagram.com/accounts/insights/?timeframe=90",
                 "https://www.instagram.com/accounts/insights/followers/?timeframe=90",

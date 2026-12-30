@@ -448,6 +448,42 @@
       border: 1px solid var(--border);
     }
 
+    .native-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: -4px 0 18px;
+    }
+
+    .native-links-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .native-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .native-link-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
     .empty-box {
       text-align: center;
       padding: 26px 16px;
@@ -659,20 +695,39 @@
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     }
 
+    const NATIVE_INSIGHTS = [
+      { key: "instagram", label: "Instagram Insights", url: "https://www.instagram.com/accounts/insights/?timeframe=90" },
+      { key: "youtube", label: "YouTube Audience", url: "https://studio.youtube.com/channel/UCfBE8WmQlB0GWC7a1zaEQiQ/analytics/hub_audience" },
+      { key: "tiktok", label: "TikTok Analytics", url: "https://www.tiktok.com/tiktokstudio/analytics/followers" },
+      { key: "facebook", label: "Facebook Insights", url: "https://www.facebook.com/profile.php?id=61597165134368" },
+      { key: "threads", label: "Threads Insights", url: "https://www.threads.com/insights?days=90&hl=en" }
+    ];
+
     function getActiveRecord() {
       if (showSample) return SAMPLE_DATA;
       if (activePlat !== "all") return data.platforms[activePlat] || {};
-      // Average across platforms that have data
-      const withGender = PLATFORMS.map(k => data.platforms[k]).filter(p => p && p.gender && (p.gender.female !== null || p.gender.male !== null));
-      if (!withGender.length) return data.platforms.instagram || {};
-      const avg = (fn) => Math.round(withGender.reduce((a, p) => a + (fn(p) || 0), 0) / withGender.length);
+      const recs = PLATFORMS.map(k => data.platforms[k]).filter(Boolean);
+      const withGender = recs.filter(p => p.gender && (p.gender.female !== null || p.gender.male !== null));
+      const withAges = recs.filter(p => (p.ageRanges || []).some(a => a.pct !== null && a.pct !== undefined));
+      const withCountries = recs.filter(p => p.topCountries && p.topCountries.length);
+      const withCities = recs.filter(p => p.topCities && p.topCities.length);
+      const withReach = recs.filter(p => p.reachSplit && p.reachSplit.followers !== null);
+      const withTimes = recs.filter(p => p.bestTimes && ((p.bestTimes.topWindows && p.bestTimes.topWindows.length) || (p.bestTimes.heatmap && p.bestTimes.heatmap.length)));
+      const avg = (arr, fn) => arr.length ? Math.round(arr.reduce((a, p) => a + (fn(p) || 0), 0) / arr.length) : null;
       return {
-        ...withGender[0],
-        gender: {
-          female: avg(p => p.gender.female),
-          male: avg(p => p.gender.male),
-          other: avg(p => p.gender.other)
-        }
+        gender: withGender.length ? {
+          female: avg(withGender, p => p.gender.female),
+          male: avg(withGender, p => p.gender.male),
+          other: avg(withGender, p => p.gender.other)
+        } : { female: null, male: null, other: null },
+        ageRanges: withAges.length ? withAges[0].ageRanges : [],
+        topCountries: withCountries.length ? withCountries[0].topCountries : [],
+        topCities: withCities.length ? withCities[0].topCities : [],
+        reachSplit: withReach.length ? {
+          followers: avg(withReach, p => p.reachSplit.followers),
+          nonFollowers: avg(withReach, p => p.reachSplit.nonFollowers)
+        } : { followers: null, nonFollowers: null },
+        bestTimes: withTimes.length ? withTimes[0].bestTimes : {}
       };
     }
 
@@ -833,25 +888,37 @@
         <button class="tab ${activePlat === k ? "active" : ""}" onclick="selectPlat('${k}')">${PLAT_LABELS[k]}</button>
       `).join("");
 
+      const linkItems = activePlat === "all"
+        ? NATIVE_INSIGHTS
+        : NATIVE_INSIGHTS.filter(item => item.key === activePlat);
+      const nativeLinksHtml = `
+        <div class="native-links">
+          <span class="native-links-label">Open native Insights:</span>
+          ${linkItems.map(item => `
+            <a class="native-link-pill" href="${item.url}" target="_blank" rel="noopener">${item.label} ↗</a>
+          `).join("")}
+        </div>
+      `;
+
       const rec = getActiveRecord();
       const empty = !hasAnyData(rec);
       const bannerEl = document.getElementById("status-banner");
       if (showSample) {
-        bannerEl.innerHTML = `
+        bannerEl.innerHTML = nativeLinksHtml + `
           <div class="banner-note sample-active">
             <span><strong>Sample Preview Mode</strong> — showing example audience data so you can preview the layout.</span>
             <button class="btn btn-outline" onclick="toggleSample(false)">Exit Sample Preview</button>
           </div>
         `;
       } else if (empty) {
-        bannerEl.innerHTML = `
+        bannerEl.innerHTML = nativeLinksHtml + `
           <div class="banner-note">
-            <span>No ${PLAT_LABELS[activePlat]} audience insights saved yet. Open Instagram Insights / YouTube Studio on your phone and tap <strong>Edit Insights</strong>, or preview the layout first.</span>
+            <span>No ${PLAT_LABELS[activePlat]} audience insights saved yet. Open the native Insights link above and tap <strong>Edit Insights</strong>, or preview the layout first.</span>
             <button class="btn btn-outline" onclick="toggleSample(true)">Preview Sample Layout</button>
           </div>
         `;
       } else {
-        bannerEl.innerHTML = "";
+        bannerEl.innerHTML = nativeLinksHtml;
       }
 
       document.getElementById("insights-content").innerHTML = `
